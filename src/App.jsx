@@ -3,12 +3,25 @@ import { Canvas, useThree, useFrame, useLoader } from '@react-three/fiber';
 import { Preload, useTexture, Text, PerformanceMonitor, usePerformanceMonitor } from '@react-three/drei';
 import * as THREE from 'three';
 import posthog from 'posthog-js';
-// import './styles/main.scss';
+import './styles/main.scss';
 
-posthog.init(import.meta.env.VITE_POSTHOG_KEY,{
-  api_host: import.meta.env.VITE_POSTHOG_HOST,
-  person_profiles: 'identified_only',
-});
+const Experience = lazy(()=> import('./components/canvas/Experience'));
+
+import {
+  ENTRANCE_TEXTURES,
+  CORRIDOR_TEXTURES,
+  UI_TEXTURES,
+  PRELOAD_ALL,
+  PRELOAD_LOADER,
+  ABOUT_TEXTURES,
+  IMAGE_ASSETS,
+  filterTexturesByDevice
+} from './config/texturePreloadList'
+
+// posthog.init(import.meta.env.VITE_POSTHOG_KEY,{
+//   api_host: import.meta.env.VITE_POSTHOG_HOST,
+//   person_profiles: 'identified_only',
+// });
 
 import { TextureLoader } from "three";
 
@@ -27,9 +40,9 @@ const isLowEnd = isMobileDevice || isWeakCPU || isLowRAM || isSmallScreen;
 const supportsHover = typeof window !== 'undefined' && window.matchMedia('(hover: hover)').matches; 
 
 if(isLowEnd){
-  const CORE_TEXTURE = [...ENTRANCE_TEXTURE, ...CORRIDOR_TEXTURES, ...UI_TEXTURES, ...IMAGE_ASSETS];
+  const CORE_TEXTURE = [...ENTRANCE_TEXTURES, ...CORRIDOR_TEXTURES, ...UI_TEXTURES, ...IMAGE_ASSETS];
   const filteredCore = filterTexturesByDevice(CORE_TEXTURE,supportsHover);
-  const filteredAbout = filterTexturesByDevice(ABOUT_TEXTURE,supportsHover); 
+  const filteredAbout = filterTexturesByDevice(ABOUT_TEXTURES,supportsHover); 
 
   filteredCore.forEach(path => useTexture.preload(path));
   filteredAbout.forEach(path => useLoader.preload(TextureLoader,path));
@@ -110,3 +123,5 @@ function AppContent() {
     </> 
   )
 }
+
+export default AppContent;
