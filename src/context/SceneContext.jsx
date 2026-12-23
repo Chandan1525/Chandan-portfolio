@@ -52,4 +52,120 @@ export const SceneProvider = ({children}) => {
     const clearRequestExit = useCallback(()=>{
         setExitRequested(false);
     },[]);
-}
+
+    const markEntered = useCallback(()=>{
+        setHasEntered(true);
+    },[]);
+
+    const openOverlay = useCallback((content)=>{
+        setOverlayContent(content);
+    },[]);
+
+    const closeOverlay = useCallback((content)=>{
+        setOverlayContent(null);
+    },[]);
+
+    const teleportTo = useCallback((roomId)=>{
+        if(isTeleporting||roomId===currentRoom) return;
+
+        setTeleportTarget(roomId);
+        setIsTeleporting(true);
+        setIsFastTeleport(true);
+        setTeleportPhase('closing');
+        setOverlayContent(null);
+    },[isTeleporting,currentRoom]);
+
+    const startTeleportTransition = useCallback(()=>{
+        setTeleportPhase('teleposting');
+    },[]);
+
+    const openTeleportTransition = useCallback(()=>{
+        setTeleportPhase('opening');
+    },[]);
+
+    const compleTransition = useCallback(()=>{
+        setPendingDoorClick(teleportTarget);
+        setTeleportTarget(null);
+    },[teleportTarget]);
+
+    const signalRoomReady = useCallback(()=>{
+        if(isFastTeleport){
+            setTeleportPhase('opening');
+            setIsFastTeleport(false);
+        }
+    },[isFastTeleport]);
+
+    const finishPaperOpen = useCallback(()=>{
+            setTeleportPhase(null);
+    },[]);
+
+    const cancelTeleport = useCallback(()=>{
+        setTeleportTarget(null);
+        setIsTeleporting(false);
+        setTeleportPhase(null);
+        setPendingDoorClick(null);
+        setIsFastTeleport(false);
+    },[]);
+
+    const value = useMemo(()=>({
+        currentRoom,
+        hasEntered,
+        exitRequested,
+        overlayContent,
+        enterRoom,
+        exitRoom,
+        requestExit,
+        clearExitRequest,
+        markEntered,
+        openOverlay,
+        closeOverlay,
+        isInRoom: currentRoom !== null,
+        initialRoom: initialRoom.current,
+        deeplinkHandled,
+
+        teleportTarget,
+        isTeleporting,
+        teleportPhase,
+        pendingDoorClick,
+        isFastTeleport,
+        teleportTo,
+        startTeleportTransition,
+        openTeleportTransition,
+        compleTransition,
+        signalRoomReady,
+        finishPaperOpen,
+        cancelTeleport,
+    }),[
+        currentRoom,
+        hasEntered,
+        exitRequested,
+        overlayContent,
+        enterRoom,
+        exitRoom,
+        requestExit,
+        clearExitRequest,
+        markEntered,
+        openOverlay,
+        closeOverlay,
+        
+        teleportTarget,
+        isTeleporting,
+        teleportPhase,
+        pendingDoorClick,
+        isFastTeleport,
+        startTeleportTransition,
+        openTeleportTransition,
+        compleTransition,
+        signalRoomReady,
+        finishPaperOpen,
+        cancelTeleport
+    ]);
+
+    return(
+        <SceneContext.Provider value={value}>
+            {children}
+        </SceneContext.Provider>
+    );
+};
+
+export default SceneContext;

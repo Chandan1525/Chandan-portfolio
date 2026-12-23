@@ -4,6 +4,7 @@ import { Preload, useTexture, Text, PerformanceMonitor, usePerformanceMonitor } 
 import * as THREE from 'three';
 import posthog from 'posthog-js';
 import './styles/main.scss';
+import {AudioProvider, useAudio} from './context/AudioManager'
 
 const Experience = lazy(()=> import('./components/canvas/Experience'));
 
@@ -120,6 +121,9 @@ function AppContent() {
 
   return(
     <>
+      <AudioProvider>
+
+      </AudioProvider>
     </> 
   )
 }

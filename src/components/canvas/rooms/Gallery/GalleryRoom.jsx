@@ -9,9 +9,9 @@ import { useScene } from '../../../../context/SceneContext';
 gsap.registerPlugin(Observer);
 import { useAchievements } from '../../../../context/AchievementsContext';
 import PaperMaterial from './PaperMaterial';
-import GalleryClouds from './GalleryClouds';
-import { useAudio } from '../../../../context/AudioManager';
-import { usePaintMaterial } from './usePaintMaterial';
+// import GalleryClouds from './GalleryClouds';
+// import { useAudio } from '../../../../context/AudioManager';
+// import { usePaintMaterial } from './usePaintMaterial';
 import { useGalleryProjects } from '../../../../hooks/useSanityData';
 
 // Reusable Vector3 to avoid allocations in useFrame
