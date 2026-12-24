@@ -2,9 +2,11 @@ import { useState, Suspense, useEffect, useCallback, useLayoutEffect, lazy } fro
 import { Canvas, useThree, useFrame, useLoader } from '@react-three/fiber';
 import { Preload, useTexture, Text, PerformanceMonitor, usePerformanceMonitor } from '@react-three/drei';
 import * as THREE from 'three';
-import posthog from 'posthog-js';
+// import posthog from 'posthog-js';
 import './styles/main.scss';
 import {AudioProvider, useAudio} from './context/AudioManager'
+import { SceneProvider, useScene } from "./context/SceneContext";
+import NavigationUI from './components/ui/NavigationUI'
 
 const Experience = lazy(()=> import('./components/canvas/Experience'));
 
@@ -25,6 +27,7 @@ import {
 // });
 
 import { TextureLoader } from "three";
+import { SceneProvider } from "./context/SceneContext";
 
 const preloadBrowserImage = (path) =>{
   if(typeof window === 'undefined') return
@@ -107,11 +110,11 @@ function AppContent() {
   const[isLoaded, setIsLoaded] = useState(false);
   const[sceneReady, setSceneReady] = useState(false);
 
-  const{ setting, downgradeTier, tier } = usePerformance();
+  // const{ setting, downgradeTier, tier } = usePerformance();
 
-  useEffect(()=>{
-    initAudio();
-  },[]);
+  // useEffect(()=>{
+  //   initAudio();
+  // },[]);
 
   const handleSceneReady = useCallback(()=> {
     requestAnimationFrame(()=>{
@@ -122,7 +125,55 @@ function AppContent() {
   return(
     <>
       <AudioProvider>
+        <SceneProvider>
+          <DocumentMetaBridge/>
+          <GlobalAudioEnabler/>
+          <div className="app">
+            <div className="canvas-wrapper">
+              <Canvas
+              camera={{
+                position: [0,0.2,28],
+                fov: 60,
+                near: 0.1,
+                far: 150,
+              }}
+              gl={{
+                antialias: settings.antialias,
+                alpha: false,
+                powerPreference: settings.powerPreference,
+                localClippingEnabled: true,
+                failIfMajorPerformanceCaveat: true
+              }}
+              dpr={settings.dpr}
+              shadows={settings.shadows}
+              >
+                <color attach = "background" args={['#fafafa']} />                 
+                <fog attach = "fog" args={['#fafafa',15,50]} />
 
+                <PerformanceMonitor
+                  onDecline={()=> downgradeTier()}
+                  flipflops={3}
+                  onFallback={()=> downgradeTier()}
+                />                 
+
+                <Suspense fallback={null}>
+                  <Experience
+                    isLoaded={isLoaded}
+                    onSceneReady = {handleSceneReady}
+                    PerformanceTier = {tier}
+                  />
+                  <Preload all/>
+                </Suspense>
+              </Canvas>
+            </div>  
+
+            {isLoaded &&(
+              <>
+                <NavigationUI />
+              </>
+            )}
+          </div> 
+        </SceneProvider>
       </AudioProvider>
     </> 
   )
