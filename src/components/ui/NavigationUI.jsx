@@ -3,8 +3,8 @@ import gsap from "gsap";
 import { useScene } from "../../context/SceneContext";
 import { useAudio } from "../../context/AudioManager";
 import { setMusicVolume, getMusicVolume } from '../../utils/audioManager';
-import {useAchievements} from '../../context/AchievementsContext';
-// import AchievementPopup from './AchievementPopup';
+import {AchievementsProvider, useAchievements} from '../../context/AchievementsContext';
+import AchievementPopup from './AchievementPopup';
 // import AchievementsPanel from './AchievementsPanel' ;
 // import '../../styles/NavigationUI.scss';
 
@@ -98,6 +98,99 @@ const NavigationUI = () => {
     },[hoveredRoom,currentRoom]);
 
     useEffect(()=>{
+        setBgmVol(getMusicVolume());
+        const handleMusicVolumeChange = (e) =>{
+            setBgmVol(e.detail);
+        };
+        window.addEventListener('musicVolumeChanged', handleMusicVolumeChange);
+        return () => window.removeEventListener('musicVolumeChanged',handleMusicVolumeChange);
+    },[]);
+
+    const handleBgmChange = (val) =>{
+        setBgmVol(val);
+        setMusicVolume(val);
+    };
+
+    useEffect(()=>{
+        if(!hasEntered && !isTeleporting){
+            showTutorial('corridor_enter');
+        }else if(hasEntered && isTeleporting && !isInRoom){
+            showTutorial('corridor_explore')
+        }
+    },[hasEntered, isTeleporting, isInRoom, showTutorial]);
+
+    useEffect(()=>{
+        if(isInRoom || isTeleporting){
+            setIsMenuOpen(false);
+            setIsAudioMenuOpen(false);
+            setIsAchievementsOpen(false);
+            setIsExiting(false);
+        }
+    }, [isInRoom,isTeleporting]);
+
+    useEffect(()=>{
+        if(!isInRoom){
+            setIsExiting(false);
+        }
+    },[isInRoom]);
+
+    useEffect(()=>{
+        if(isMenuOpen){
+            setTimeout(()=> mapCloseRef.current?.focus(),100);
+        }
+    },[isMenuOpen]);
+
+    useEffect(()=>{
+        const handleEscape = (e)=>{
+            if(e.key === 'Escape'){
+                if(isMenuOpen) setIsMenuOpen(false);
+                if(isAudioMenuOpen) setIsAudioMenuOpen(false);
+                if(isAchievementsOpen) setIsAchievementsOpen(false);
+            }
+        };
+        window.addEventListener('keydown', handleEscape);
+        return () => window.removeEventListener('keydown',handleEscape);
+    },[isMenuOpen, isAudioMenuOpen, isAchievementsOpen]);
+
+    const handleMapKeyDown = (e) =>{ 
+        if(e.key!=='Tab'|| !mapPanelRef.current) return;
+
+    const focusable = mapPanelRef.current.querySelectorAll(
+            'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+        );
+        if (focusable.length === 0) return;
+
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
         
-    })
+        if(e.shiftKey){
+            if(document.activeElement === first){
+                e.preventDefault();
+                last.focus(); 
+            }
+        }else{
+            if(document.activeElement === last){
+                e.preventDefault();
+                first.focus(); 
+            }
+        }
+    };
+
+    const handleRoomClick = (roomId) => {
+        if(roomId===currentRoom||isTeleporting) return;
+        setIsMenuOpen(false);
+        setIsAudioMenuOpen(false);
+        setIsAchievementsOpen(false);
+        teleportTo(roomId);
+    };
+    const handleBackClick = ()=>{
+        setIsExiting(true);
+        requestExit();
+    };
+    
+    return(
+        <div className="navigation-ui">
+            <AchievementPopup/>
+        </div>
+    )
 }
