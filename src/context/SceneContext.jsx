@@ -49,7 +49,7 @@ export const SceneProvider = ({children}) => {
         setOverlayContent(null);
     },[]);
 
-    const clearRequestExit = useCallback(()=>{
+    const clearExitRequest = useCallback(()=>{
         setExitRequested(false);
     },[]);
 

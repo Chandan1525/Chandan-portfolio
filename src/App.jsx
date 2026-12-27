@@ -4,9 +4,15 @@ import { Preload, useTexture, Text, PerformanceMonitor, usePerformanceMonitor } 
 import * as THREE from 'three';
 // import posthog from 'posthog-js';
 import './styles/main.scss';
+import {PerformanceProvider, usePerformance} from './context/PerformanceContext';
 import {AudioProvider, useAudio} from './context/AudioManager'
 import { SceneProvider, useScene } from "./context/SceneContext";
 import NavigationUI from './components/ui/NavigationUI'
+import GlobalOverlay from './components/ui/GlobalOverlay'
+import {useDocumentMeta} from './hooks/useDocumentMeta';
+import { loadSanityData } from './hooks/useSanityData';
+import Preloader from './components/dom/Preloader'
+import PaperTransaction from './components/dom/PaperTransaction'
 
 const Experience = lazy(()=> import('./components/canvas/Experience'));
 
@@ -27,7 +33,7 @@ import {
 // });
 
 import { TextureLoader } from "three";
-import { SceneProvider } from "./context/SceneContext";
+// import { SceneProvider } from "./context/SceneContext";
 
 const preloadBrowserImage = (path) =>{
   if(typeof window === 'undefined') return
@@ -78,7 +84,7 @@ const GlobalAudioEnabler = () => {
 
 const PaperSceneBackground = () =>{
   const{scene} = useThree();
-  const texture = useTexture('/textures/paper-textures.webp');
+  const texture = useTexture('/textures/paper-texture.webp');
 
   useEffect(()=>{
     texture.colorSpace = THREE.SRGBColorSpace;
@@ -110,11 +116,9 @@ function AppContent() {
   const[isLoaded, setIsLoaded] = useState(false);
   const[sceneReady, setSceneReady] = useState(false);
 
-  // const{ setting, downgradeTier, tier } = usePerformance();
+  const{ settings, downgradeTier, tier } = usePerformance();
 
-  // useEffect(()=>{
-  //   initAudio();
-  // },[]);
+
 
   const handleSceneReady = useCallback(()=> {
     requestAnimationFrame(()=>{
@@ -157,10 +161,11 @@ function AppContent() {
                 />                 
 
                 <Suspense fallback={null}>
+                  <PaperSceneBackground />
                   <Experience
                     isLoaded={isLoaded}
                     onSceneReady = {handleSceneReady}
-                    PerformanceTier = {tier}
+                    performanceTier = {tier}
                   />
                   <Preload all/>
                 </Suspense>
@@ -170,8 +175,14 @@ function AppContent() {
             {isLoaded &&(
               <>
                 <NavigationUI />
+                <GlobalOverlay />
+                <PaperTransaction />
               </>
             )}
+            <Preloader
+              ready = {sceneReady}
+              onComplete = {()=>setIsLoaded(true)}
+            />  
           </div> 
         </SceneProvider>
       </AudioProvider>
@@ -179,4 +190,23 @@ function AppContent() {
   )
 }
 
-export default AppContent;
+import { AchievementsProvider } from './context/AchievementsContext';
+export default function App() {
+
+  useEffect(() => {
+
+    loadSanityData();
+
+    const filteredImages = filterTexturesByDevice(IMAGE_ASSETS, supportsHover);
+
+    filteredImages.forEach(path => preloadBrowserImage(path));
+  }, []);
+
+  return (
+    <PerformanceProvider>
+      <AchievementsProvider>
+        <AppContent />
+      </AchievementsProvider>
+    </PerformanceProvider>
+  );
+}

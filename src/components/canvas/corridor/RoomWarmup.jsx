@@ -66,3 +66,5 @@ const RoomWarmUp = ({onWarmupComplete, isLowTier})=>{
         </group>
     )
 }
+
+export default RoomWarmUp;

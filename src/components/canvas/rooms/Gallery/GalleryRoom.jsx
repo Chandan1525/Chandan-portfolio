@@ -10,8 +10,8 @@ gsap.registerPlugin(Observer);
 import { useAchievements } from '../../../../context/AchievementsContext';
 import PaperMaterial from './PaperMaterial';
 // import GalleryClouds from './GalleryClouds';
-// import { useAudio } from '../../../../context/AudioManager';
-// import { usePaintMaterial } from './usePaintMaterial';
+import { useAudio } from '../../../../context/AudioManager';
+import { usePaintMaterial } from './usePaintMaterial';
 import { useGalleryProjects } from '../../../../hooks/useSanityData';
 
 // Reusable Vector3 to avoid allocations in useFrame
@@ -601,8 +601,6 @@ const GalleryRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
                 {/* Flying Bird */}
                 <FlyingBird texture={birdTexture} />
 
-                {/* Clouds scattered above */}
-                <GalleryClouds count={65} seed={123} />
 
                 {/* Skybox/Environment */}
                 <mesh position={[0, 5, -20]}>

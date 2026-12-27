@@ -1,5 +1,12 @@
-import React from "react";
-import {useAchievements, ACHIEVEMENTS} from '../../context/AchievementsContext';
-import { useAudio } from "../../context/AudioManager";
-import {toggleMute as toggleBgmMute , getIsMuted as getBgmMuted , setMusicVolume} from '../../utils/audioManager';
-import '../../styles/AchievementPopup.scss'
+﻿import { useAchievements, ACHIEVEMENTS } from '../../context/AchievementsContext';
+
+export default function AchievementPopup() {
+    const { activePopup } = useAchievements();
+    const achievement = ACHIEVEMENTS[activePopup?.id];
+    if (!achievement) return null;
+    return (
+        <div role="status" className="achievement-popup">
+            {activePopup.status === 'completed' ? achievement.title : achievement.label}
+        </div>
+    );
+}

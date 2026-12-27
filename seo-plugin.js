@@ -340,7 +340,8 @@ export function generateSeoHtml() {
         },
 
         // This hook runs when Vite generates or serves index.html
-        async transformIndexHtml(html) {
+        async transformIndexHtml(html, context) {
+            if (context.path === '/preloader.html') return html;
             try {
                 // Fetch all data in parallel
                 const [globalInfo, projects, studio, awards, faqList] = await Promise.all([

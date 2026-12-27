@@ -133,7 +133,7 @@ export const AchievementsProvider = ({children})=>{
     },[playUnlockChiem]);
 
     const hidePopup = useCallback(()=>{
-        if(activePopup & activePopup.status !== 'hidding'){
+        if(activePopup && activePopup.status !== 'hidding'){
             setActivePopup(prev=>prev?{...prev,status:'hidding'}:null);
             setTimeout(()=>{
                 setActivePopup(null);
@@ -146,7 +146,7 @@ export const AchievementsProvider = ({children})=>{
             completed,
             activePopup,
             showTutorial,
-            unlockAchievements,
+            unlockAchievement: unlockAchievements,
             hidePopup
         }}>
             {children}
@@ -154,4 +154,4 @@ export const AchievementsProvider = ({children})=>{
     );
 }
 
-export const unlockAchievements = ()=> useContext(AchievementsContext);
+export const useAchievements = ()=> useContext(AchievementsContext);
