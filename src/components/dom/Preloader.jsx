@@ -98,7 +98,6 @@ const percentageStyle = {
 const Preloader = ({onComplete, ready}) => {
     const [isDone, setIsDone] = useState(false);
 
-    const { progress: realProgress, active } = useProgress();
     const { play } = useAudio();
 
     const pencilSoundRef = useRef(null);
@@ -155,19 +154,25 @@ const Preloader = ({onComplete, ready}) => {
   }, [tearPoints]);
 
   useEffect(() => {
-    let newTarget = 0;
-    if(active) {
-        newTarget = (realProgress / 100) * 85;
-    } else {
-        if(ready) {
-            newTarget = 100;
-        } else {
-            newTarget = 90;
-        }
-    }
-
-    setTargetProgress(prev => Math.max(prev, newTarget));
-}, [realProgress, active, ready]);
+    if (isDone) return;
+    // Cached textures can finish in a burst. Render only the latest progress per frame.
+    let frame = null;
+    const schedule = () => {
+      if (frame !== null) return;
+      frame = requestAnimationFrame(() => {
+        frame = null;
+        const { active, progress } = useProgress.getState();
+        const next = active ? progress * 0.85 : ready ? 100 : 90;
+        setTargetProgress(previous => Math.max(previous, next));
+      });
+    };
+    const unsubscribe = useProgress.subscribe(schedule);
+    schedule();
+    return () => {
+      unsubscribe();
+      if (frame !== null) cancelAnimationFrame(frame);
+    };
+  }, [ready, isDone]);
 
 const checkProgressTriggers = (val) => {
     if(val < 99 && !pencilSoundRef.current) {

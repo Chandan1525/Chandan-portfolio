@@ -61,13 +61,13 @@ export const PerformanceProvider = ({children}) => {
                 detectedTier = TIERS.MEDIUM;
             }
             if(navigator.hardwareConcurrency && navigator.hardwareConcurrency <=4){
-                detectTier = isMobile ? TIERS.LOW : TIERS.MEDIUM;
+                detectedTier = isMobile ? TIERS.LOW : TIERS.MEDIUM;
             }
 
             if(navigator.deviceMemory && navigator.deviceMemory <=4){
-                detectTier = TIERS.LOW;
+                detectedTier = TIERS.LOW;
             }
-            setTier(detectTier);
+            setTier(detectedTier);
             setIsDetecating(false);
         };
         detectTier();

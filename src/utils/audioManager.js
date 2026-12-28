@@ -16,10 +16,11 @@ export const initAudio = () => {
 
     if (!bgMusicAudio) {
         // We use the file provided by the user in public/sounds/
+        const savedVolume = getMusicVolume();
         bgMusicAudio = new Audio('/sounds/cfl_turningpages-belem-breeze-487596.ogg');
         bgMusicAudio.preload = 'auto'; // Force browser to fetch data immediately
         bgMusicAudio.loop = true;
-        bgMusicAudio.volume = 0.3; // Default volume for background cozy music
+        bgMusicAudio.volume = savedVolume;
         bgMusicAudio.muted = isMuted; // Apply synced mute state
 
         bgMusicAudio.load();
@@ -30,7 +31,6 @@ export const playBackgroundMusic = () => {
     initAudio();
     bgMusicStarted = true;
     if (bgMusicAudio && bgMusicAudio.paused) {
-        // Only play if not muted and it's currently paused
         bgMusicAudio.play().catch((err) => {
             console.warn('Audio play failed/blocked by browser:', err);
         });
@@ -43,8 +43,8 @@ export const pauseBackgroundMusic = () => {
     }
 };
 
-export const toggleMute = () => {
-    isMuted = !isMuted;
+export const setMusicMuted = (muted) => {
+    isMuted = muted;
     if (bgMusicAudio) {
         bgMusicAudio.muted = isMuted;
     }
@@ -54,14 +54,9 @@ export const toggleMute = () => {
 export const getIsMuted = () => isMuted;
 
 export const setMusicVolume = (vol) => {
+    localStorage.setItem('music_volume', String(vol));
     if (bgMusicAudio) {
         bgMusicAudio.volume = Math.max(0, Math.min(1, vol));
-        // Auto-unmute if user drags slider up
-        if (vol > 0 && isMuted) {
-            isMuted = false;
-            bgMusicAudio.muted = false;
-        }
-
         // Ensure playback continues if we unmute, ONLY if the music has actually started
         if (vol > 0 && bgMusicAudio.paused && bgMusicStarted) {
             bgMusicAudio.play().catch(e => console.warn(e));
@@ -72,5 +67,7 @@ export const setMusicVolume = (vol) => {
 };
 
 export const getMusicVolume = () => {
-    return bgMusicAudio ? bgMusicAudio.volume : 0.3;
+    if (bgMusicAudio) return bgMusicAudio.volume;
+    const saved = Number(localStorage.getItem('music_volume') ?? 0.3);
+    return Number.isFinite(saved) ? Math.min(1, Math.max(0, saved)) : 0.3;
 };

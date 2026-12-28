@@ -24,7 +24,8 @@ export const ENTRANCE_TEXTURES = [
     // Characters/Objects
     '/textures/entrance/cat_front_body.webp',
     '/textures/entrance/window_sketch.webp',
-    '/textures/entrance/avatar_window.webp',
+    '/textures/entrance/avatar_window_body.webp',
+    '/textures/entrance/avatar_window_hand.webp',
     '/textures/entrance/tree_sketch.webp',
     '/textures/entrance/mouse_hanging.webp',
     '/textures/entrance/pot_with_duck.webp',
@@ -84,8 +85,9 @@ export const CORRIDOR_TEXTURES = [
     '/textures/corridor/gorastolika.webp',
     '/textures/corridor/szafkaprzod.webp',
     '/textures/corridor/szafkaprzodgora.webp',
-    '/textures/corridor/rysuneknaobraz1.webp',
-    '/textures/corridor/rysuneknaobrazek3.webp',
+    '/textures/corridor/chandan_canvas.webp',
+    '/textures/corridor/frame2_programmer.webp',
+    '/textures/corridor/frame3_quote.webp',
     // DoorSection extras
     '/textures/corridor/strzalka.webp',
     '/textures/corridor/doors/door_back.webp',
@@ -106,17 +108,10 @@ export const IMAGE_ASSETS = [
     '/images/pin-slot.webp',
 ];
 
-// Additional textures from App.jsx and avatar animations
+// Additional textures from App.jsx and avatar
 export const UI_TEXTURES = [
-    '/textures/corridor/avatar_anim/1.webp',
-    '/textures/corridor/avatar_anim/2.webp',
-    '/textures/corridor/avatar_anim/3.webp',
-    '/textures/corridor/avatar_anim/4.webp',
-    '/textures/corridor/avatar_anim/5.webp',
-    '/textures/corridor/avatar_anim/6.webp',
-    '/textures/corridor/avatar_anim/7.webp',
-    '/textures/corridor/avatar_anim/8.webp',
-    '/textures/corridor/avatar_anim/9.webp',
+    '/textures/corridor/avatar_chandan_corridor_body.webp',
+    '/textures/corridor/avatar_chandan_corridor_hand.webp',
 ];
 
 // ============================================
@@ -190,11 +185,12 @@ export const ABOUT_TEXTURES = [
     '/textures/about/SOTM_painted.webp',
     '/textures/about/button.webp',
     '/textures/about/button_painted.webp',
-    // Award images (for overlay)
-    '/textures/about/SOTDAYYOUNGMULTICSSWINNER.webp',
-    '/textures/about/SOTDAYYOUNGMULTIGSAP.webp',
-    '/textures/about/SOTDAYYOUNGMULTIORPETRON.webp',
-    '/textures/about/SOTDAYYOUNGMULTIDESIGNNOMINESS.webp',
+    // Certificates & Badges (for overlay)
+    '/textures/about/cert_aws_academy.webp',
+    '/textures/about/cert_iit_kgp_kshitij.webp',
+    '/textures/about/cert_gfg_kiit.webp',
+    '/textures/about/cert_sih_2025.webp',
+    '/textures/about/badge_leetcode_50.webp',
     // Journey islands
     '/textures/about/uowyspa.webp',
     '/textures/about/freelancewyspa.webp',

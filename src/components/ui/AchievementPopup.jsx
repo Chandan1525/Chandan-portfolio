@@ -1,5 +1,7 @@
 ﻿import { useAchievements, ACHIEVEMENTS } from '../../context/AchievementsContext';
 
+import '../../styles/AchievementPopup.scss';
+
 export default function AchievementPopup() {
     const { activePopup } = useAchievements();
     const achievement = ACHIEVEMENTS[activePopup?.id];

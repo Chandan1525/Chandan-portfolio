@@ -76,17 +76,26 @@ export const SceneProvider = ({children}) => {
     },[isTeleporting,currentRoom]);
 
     const startTeleportTransition = useCallback(()=>{
-        setTeleportPhase('teleposting');
+        setTeleportPhase('teleporting');
     },[]);
 
     const openTeleportTransition = useCallback(()=>{
         setTeleportPhase('opening');
     },[]);
 
-    const compleTransition = useCallback(()=>{
-        setPendingDoorClick(teleportTarget);
+    const completeTeleport = useCallback(()=>{
         setTeleportTarget(null);
-    },[teleportTarget]);
+        if (teleportTarget === 'outside') {
+            exitRoom();
+            setHasEntered(false);
+            setPendingDoorClick(null);
+            setIsTeleporting(false);
+            setIsFastTeleport(false);
+            setTeleportPhase('opening');
+            return;
+        }
+        setPendingDoorClick(teleportTarget);
+    },[teleportTarget, exitRoom]);
 
     const signalRoomReady = useCallback(()=>{
         if(isFastTeleport){
@@ -131,7 +140,7 @@ export const SceneProvider = ({children}) => {
         teleportTo,
         startTeleportTransition,
         openTeleportTransition,
-        compleTransition,
+        completeTeleport,
         signalRoomReady,
         finishPaperOpen,
         cancelTeleport,
@@ -155,7 +164,7 @@ export const SceneProvider = ({children}) => {
         isFastTeleport,
         startTeleportTransition,
         openTeleportTransition,
-        compleTransition,
+        completeTeleport,
         signalRoomReady,
         finishPaperOpen,
         cancelTeleport

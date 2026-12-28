@@ -1,4 +1,3 @@
-import React from "react";
 import {useAchievements, ACHIEVEMENTS} from '../../context/AchievementsContext';
 // import '../../styles/AchievementPanel.scss';
 
@@ -6,7 +5,7 @@ const AchievementPanel = ({isOpen, onClose}) =>{
     const {completed} = useAchievements();
 
     return (
-        <div className={`achievements-panel ${isOpen ? 'open' : ''}`} insert={!isOpen ? true : undefined}>
+        <div className={`achievements-panel ${isOpen ? 'open' : ''}`} hidden={!isOpen}>
             <div className="achievements-card">
                 <div className="achievements-header">
                     <h3>ACHIEVEMENTS</h3>
@@ -48,7 +47,7 @@ const AchievementPanel = ({isOpen, onClose}) =>{
                 </div>
 
                 <div className="achievements-footer">
-                    <span>{completed.length} / {Object.key(ACHIEVEMENTS).length} EXPLORED</span>
+                    <span>{completed.length} / {Object.keys(ACHIEVEMENTS).length} EXPLORED</span>
                 </div>
             </div>
         </div>

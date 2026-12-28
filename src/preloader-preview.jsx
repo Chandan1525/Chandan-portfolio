@@ -1,19 +1,29 @@
-﻿import { useState } from 'react';
+﻿import { Suspense, useState } from 'react';
 import { createRoot } from 'react-dom/client';
+import { Canvas } from '@react-three/fiber';
+import EmptyCorridor from './components/canvas/entrance/EmptyCorridor';
+import CorridorEdges from './components/dom/CorridorEdges';
 import Preloader from './components/dom/Preloader';
 import './styles/main.scss';
 
 function Preview() {
     const [playing, setPlaying] = useState(true);
     return (
-        <main className="app" style={{ display: 'grid', placeItems: 'center' }}>
+        <main className="app">
+            <Canvas camera={{ position: [0, 0.2, 28], fov: 60 }}>
+                <color attach="background" args={['#fafafa']} />
+                <fog attach="fog" args={['#fafafa', 15, 50]} />
+                <Suspense fallback={null}>
+                    <EmptyCorridor />
+                </Suspense>
+            </Canvas>
+            <CorridorEdges />
             <button
+                aria-label="Replay preloader"
                 disabled={playing}
-                style={{ padding: '1em 2em', border: '1px solid', borderRadius: '2em' }}
+                style={{ position: 'absolute', inset: 0 }}
                 onClick={() => setPlaying(true)}
-            >
-                Replay preloader
-            </button>
+            />
             {playing && <Preloader ready onComplete={() => setPlaying(false)} />}
         </main>
     );

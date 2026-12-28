@@ -126,7 +126,12 @@ export function loadSanityData() {
             // Mapowanie nagród do struktury oczekiwanej przez overlay oraz optymalizacja certyfikatów z Sanity
             if (awardsData && awardsData.length > 0) {
                 const mapItems = (items) => items.map(a => {
-                    const imageUrl = a.certificateImage ? getProxyUrl(urlFor(a.certificateImage).width(800).quality(80).auto('format')) : null;
+                    const source = a.certificateImage
+                        ? urlFor(a.certificateImage).width(800).quality(80).auto('format').url()
+                        : null;
+                    const imageUrl = source && import.meta.env.DEV
+                        ? source.replace('https://cdn.sanity.io/', '/sanity-cdn/')
+                        : source;
                     return {
                         label: a.title,
                         date: new Date(a.date).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }),

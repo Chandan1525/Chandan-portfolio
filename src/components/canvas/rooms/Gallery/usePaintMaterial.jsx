@@ -1,6 +1,6 @@
 // Independent replacement for the Gallery and Studio room imports.
 // Requires React, Three.js (WebGLRenderer), and GSAP.
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { Vector3, Vector2 } from 'three';
 import { gsap } from 'gsap';
 
@@ -45,18 +45,58 @@ function axis(name) {
     return vector;
 }
 
+export function createPaintShader(uniformsData, {
+    dirX, dirY, dirZ, startDist, endDist, noiseAxes,
+}) {
+    const direction = new Vector3(dirX, dirY, dirZ);
+    if (!direction.lengthSq()) direction.set(-1, 0, 0);
+    const axes = ['xy', 'xz', 'yz'].includes(noiseAxes) ? noiseAxes : 'yz';
+    // Uniforms keep differently oriented rooms compatible with Three's shader cache.
+    const uniforms = {
+        ...uniformsData,
+        uRoomPaintDir: { value: direction.normalize() },
+        uRoomPaintRange: { value: new Vector2(startDist, endDist) },
+        uPaintAxisA: { value: axis(axes[0]) },
+        uPaintAxisB: { value: axis(axes[1]) },
+    };
+    function onBeforeCompile(shader) {
+        const projection = '#include <project_vertex>';
+        const output = ['#include <opaque_fragment>', '#include <output_fragment>']
+            .find(chunk => shader.fragmentShader.includes(chunk));
+        if (!output || !shader.vertexShader.includes(projection)) {
+            throw new Error('usePaintMaterial requires a Three.js built-in WebGL material.');
+        }
+        Object.assign(shader.uniforms, uniforms);
+        shader.vertexShader = 'varying vec3 vRoomPaintWorld;\n' +
+            shader.vertexShader.replace(projection, `
+                ${projection}
+                vec4 roomPaintPos = vec4(transformed, 1.0);
+                #ifdef USE_BATCHING
+                    roomPaintPos = batchingMatrix * roomPaintPos;
+                #endif
+                #ifdef USE_INSTANCING
+                    roomPaintPos = instanceMatrix * roomPaintPos;
+                #endif
+                vRoomPaintWorld = (modelMatrix * roomPaintPos).xyz;
+            `);
+        shader.fragmentShader = paintGLSL +
+            shader.fragmentShader.replace(output, output + '\n' + paintFragment);
+    }
+    return onBeforeCompile;
+}
+
 export function usePaintMaterial({
     dirX = -1, dirY = 0, dirZ = 0.1,
     startDist = -5, endDist = 55, noiseAxes = 'yz',
 } = {}) {
+    const tween = useRef(null);
     const state = useMemo(() => {
         const progress = { value: 0 };
         const origin = { value: new Vector3() };
         const uniformsData = { uPaintProgress: progress, uRoomOrigin: origin };
-        let tween;
         function stop() {
-            tween?.kill();
-            tween = undefined;
+            tween.current?.kill();
+            tween.current = null;
         }
         function resetPaint() {
             stop();
@@ -64,10 +104,10 @@ export function usePaintMaterial({
         }
         function animatePaint(delay = 0.2, duration = 2.5) {
             stop();
-            tween = gsap.to(progress, {
+            tween.current = gsap.to(progress, {
                 value: 1, delay, duration, ease: 'power1.inOut',
             });
-            return tween;
+            return tween.current;
         }
         function updateRoomOrigin(groupRef) {
             const group = groupRef?.current ?? groupRef;
@@ -79,40 +119,9 @@ export function usePaintMaterial({
     useEffect(() => state.stop, [state]);
 
     return useMemo(() => {
-        const direction = new Vector3(dirX, dirY, dirZ);
-        if (!direction.lengthSq()) direction.set(-1, 0, 0);
-        const axes = ['xy', 'xz', 'yz'].includes(noiseAxes) ? noiseAxes : 'yz';
-        // Uniforms keep differently oriented rooms compatible with Three's shader cache.
-        const uniforms = {
-            ...state.uniformsData,
-            uRoomPaintDir: { value: direction.normalize() },
-            uRoomPaintRange: { value: new Vector2(startDist, endDist) },
-            uPaintAxisA: { value: axis(axes[0]) },
-            uPaintAxisB: { value: axis(axes[1]) },
-        };
-        function onBeforeCompile(shader) {
-            const projection = '#include <project_vertex>';
-            const output = ['#include <opaque_fragment>', '#include <output_fragment>']
-                .find(chunk => shader.fragmentShader.includes(chunk));
-            if (!output || !shader.vertexShader.includes(projection)) {
-                throw new Error('usePaintMaterial requires a Three.js built-in WebGL material.');
-            }
-            Object.assign(shader.uniforms, uniforms);
-            shader.vertexShader = 'varying vec3 vRoomPaintWorld;\n' +
-                shader.vertexShader.replace(projection, `
-                    ${projection}
-                    vec4 roomPaintPos = vec4(transformed, 1.0);
-                    #ifdef USE_BATCHING
-                        roomPaintPos = batchingMatrix * roomPaintPos;
-                    #endif
-                    #ifdef USE_INSTANCING
-                        roomPaintPos = instanceMatrix * roomPaintPos;
-                    #endif
-                    vRoomPaintWorld = (modelMatrix * roomPaintPos).xyz;
-                `);
-            shader.fragmentShader = paintGLSL +
-                shader.fragmentShader.replace(output, output + '\n' + paintFragment);
-        }
+        const onBeforeCompile = shader => createPaintShader(state.uniformsData, {
+            dirX, dirY, dirZ, startDist, endDist, noiseAxes,
+        })(shader);
         const { uniformsData, animatePaint, resetPaint, updateRoomOrigin } = state;
         return { onBeforeCompile, uniformsData, animatePaint, resetPaint, updateRoomOrigin };
     }, [state, dirX, dirY, dirZ, startDist, endDist, noiseAxes]);

@@ -3,9 +3,8 @@ import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { useTexture } from '@react-three/drei';
 
-const EmptyCorridor = ({ camera }) => {
+const EmptyCorridor = () => {
     const corridorWidth = 25; // Wide floor
-    const corridorHeight = 3.5; // Standard height for floor level calculation
     const [segmentBase, setSegmentBase] = useState(0);
 
     // Load floor texture
@@ -13,7 +12,7 @@ const EmptyCorridor = ({ camera }) => {
     floorTexture.wrapS = floorTexture.wrapT = THREE.RepeatWrapping;
     floorTexture.repeat.set(6.6, 20);
 
-    useFrame(() => {
+    useFrame(({ camera }) => {
         if(!camera) return;
         const segmentLength = 40;
         const newBase = Math.floor(camera.position.z/segmentLength) * segmentLength;
@@ -35,7 +34,7 @@ return(
             <CorridorSegmentEmpty
             key={zStart}
             corridorWidth={corridorWidth}
-            corridorHeight={corridorHeight}
+            zStart={zStart}
             floorTexture={floorTexture}
             />
         ))}
@@ -43,7 +42,7 @@ return(
     );
 };
 
-const CorridorSegmentEmpty = ({zStart, corridorWidth, corridorHeight, floorTexture}) =>{
+const CorridorSegmentEmpty = ({zStart, corridorWidth, floorTexture}) =>{
     const length = 40;
     const zCenter = zStart-length/2;
     
@@ -56,10 +55,6 @@ const CorridorSegmentEmpty = ({zStart, corridorWidth, corridorHeight, floorTextu
             <planeGeometry args={[corridorWidth, length]} />
             <meshBasicMaterial
                 map={floorTexture}
-                transparent={true}
-                alphaTest={0.1}
-                roughness={1}
-                metalness={0}
                 color="#e0e0e0"
             />
         </mesh>

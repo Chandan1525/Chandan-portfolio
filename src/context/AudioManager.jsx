@@ -1,5 +1,4 @@
-import { createContext, useContext, useState, useEffect, useRef, useCallback, Children } from "react";
-import { error } from "three";
+import { createContext, useContext, useState, useEffect, useRef, useCallback } from "react";
 
 const AudioContext = createContext({
     isMuted: false,
@@ -44,25 +43,7 @@ export const AudioProvider = ({children}) =>{
     
     const toggleMute = () => setIsMuted(prev=>!prev);
 
-    const enhancedSetGlobalVolume = useCallback((vol)=>{
-        if(typeof vol === 'function'){
-            setGlobalVolume(prev=>{
-                const newVol = vol(prev);
-                if(newVol>0) setIsMuted(false);
-                return newVol; 
-            });
-        }
-        else{
-            setGlobalVolume(vol);
-            if(vol>0) setIsMuted(false);
-        }
-    }, []);
-
-    const enableAudio = useCallback(()=>{
-        if(!audioEnabled){
-            setAudioEnabled(true);
-        }
-    },[audioEnabled]);
+    const enableAudio = useCallback(() => setAudioEnabled(true), []);
 
     const play = useCallback((soundName,{loop = false, volume = 1.0}={})=>{
         const soundPaths = {
@@ -118,7 +99,7 @@ export const AudioProvider = ({children}) =>{
             isMuted,
             toggleMute,
             globalVolume,
-            setGlobalVolume : enhancedSetGlobalVolume,
+            setGlobalVolume,
             play,
             enableAudio,
             audioEnabled

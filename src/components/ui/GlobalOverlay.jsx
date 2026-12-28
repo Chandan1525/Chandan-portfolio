@@ -1,4 +1,5 @@
-import React, { useEffect, useRef } from 'react';
+import '../../styles/GlobalOverlay.scss';
+import { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import gsap from 'gsap';
 import { useScene } from '../../context/SceneContext';
@@ -110,6 +111,8 @@ function OverlayCard({ content, onClose }) {
     const animationRef = useRef(null);
     const reducedMotion = useRef(false);
 
+    const studio = content.layout === 'studio';
+    const date = asText(content.date).split('T')[0];
     const isGrid = content.layout === 'certificate_grid';
     const title = asText(content.title) || asText(content.name) ||
         (isGrid ? 'Certificates' : 'Details');
@@ -208,33 +211,37 @@ function OverlayCard({ content, onClose }) {
     }
 
     return (
-        <div className="go-root" onKeyDown={handleKeys}
+        <div className={studio ? "go-root studio-overlay" : isGrid ? "go-root awards-overlay" : "go-root"} onKeyDown={handleKeys}
             onPointerDown={event => event.stopPropagation()}
             onWheel={event => event.stopPropagation()}>
             <style>{overlayCSS}</style>
             <div className="go-screen" ref={backdropRef} onClick={requestClose} aria-hidden="true" />
-            <section className={`go-panel ${isGrid ? 'go-wide' : ''}`}
+            <section className={studio || isGrid ? 'studio-paper-card' : 'go-panel'}
                 ref={panelRef} role="dialog" aria-modal="true" aria-label={title}>
                 <header className="go-header">
                     <span className="go-label">{label}</span>
-                    <button ref={closeRef} className="go-close" type="button"
+                    <button ref={closeRef} className={studio || isGrid ? "studio-close-btn" : "go-close"} type="button"
                         aria-label="Close overlay" onClick={requestClose}>×</button>
                 </header>
                 <h2 className="go-title">{title}</h2>
-                {!isGrid && preview && <img src={preview} alt={title} className="go-media" />}
+                {studio && date && <time dateTime={date}>{date}</time>}
+                {!studio && !isGrid && preview && <img src={preview} alt={title} className="go-media" />}
                 {description && <p className="go-description" ref={descriptionRef}>{description}</p>}
 
                 {isGrid && (
-                    <div className="go-grid">
+                    <div className="go-grid" tabIndex={0} role="region" aria-label={title}>
+                        {!certificates.length && <p>No certificates yet in this category.</p>}
                         {certificates.map((certificate, index) => {
-                            const src = safeUrl(imageSrc(certificate) || imageSrc(certificate?.image) ||
-                                imageSrc(certificate?.thumbnail) || imageSrc(certificate?.imageUrl));
-                            const name = asText(certificate?.title) || asText(certificate?.name) ||
+                            // Keep the issuer's website URL separate from the certificate artwork.
+                            const src = safeUrl(imageSrc(certificate?.image) || imageSrc(certificate?.thumbnail) ||
+                                imageSrc(certificate?.imageUrl) || asText(certificate) || asText(certificate?.src));
+                            const name = asText(certificate?.label) || asText(certificate?.title) || asText(certificate?.name) ||
                                 `Certificate ${index + 1}`;
                             const href = safeUrl(asText(certificate?.link) ||
                                 asText(certificate?.url)) || src;
                             const body = <>{src && <img src={src} alt={name} loading="lazy" />}
-                                <span>{name}</span></>;
+                                <span>{name}</span>
+                                {certificate.date && <small>{asText(certificate.date)}</small>}</>;
                             return href ? <a key={index} className="go-cert" href={href}
                                 target="_blank" rel="noopener noreferrer">{body}</a>
                                 : <div key={index} className="go-cert">{body}</div>;
@@ -252,8 +259,8 @@ function OverlayCard({ content, onClose }) {
                     })}
                 </ul>}
 
-                {link && <a className="go-link" href={link} target="_blank"
-                    rel="noopener noreferrer">{asText(content.buttonText) || 'Open content'} ↗</a>}
+                {link && <a className={studio ? "studio-action-button" : "go-link"} href={link} target="_blank"
+                    rel="noopener noreferrer">{asText(content.buttonText) || (studio ? 'Open link' : 'Open content')} ↗</a>}
             </section>
         </div>
     );

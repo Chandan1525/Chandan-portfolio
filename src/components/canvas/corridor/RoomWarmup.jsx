@@ -1,70 +1,113 @@
-import { useState, useRef, Suspense } from "react";
-import { useFrame, useThree } from "@react-three/fiber";
+import { useRef, useState, Suspense } from 'react';
+import { useFrame, useThree } from '@react-three/fiber';
 
+// Eagerly import all room components
 import GalleryRoom from '../rooms/Gallery/GalleryRoom';
-import {isSanityDataLoaded} from '../../../hooks/useSanityData';
+import StudioRoom from '../rooms/Studio/StudioRoom';
+import { AboutRoom, ContactRoom } from './optionalRooms';
+import { isSanityDataLoaded } from '../../../hooks/useSanityData';
 
-const RoomWarmUp = ({onWarmupComplete, isLowTier})=>{
-    const[isDone, setIsDone] = useState(false);
+/**
+ * RoomWarmup Component
+ * 
+ * Mounts the available rooms off-screen during the preloader phase to force
+ * shader compilation and texture upload to GPU. After a few frames,
+ * it unmounts the rooms to free memory. This ensures the first room
+ * entry has zero shader compilation stutter.
+ * 
+ * Positioned 500 units below the scene so nothing is visible.
+ * Audio components won't be audible at this distance.
+ */
+const RoomWarmup = ({ onWarmupComplete, isLowTier }) => {
+    const [isDone, setIsDone] = useState(false);
     const frameCount = useRef(0);
     const completeFired = useRef(false);
-    const {gl, scene, camera} = useThree();
+    const { gl, scene, camera } = useThree();
 
-    const warmupStart = useRef(performance.now());
+    // Wait for rooms to render a few frames, then compile and unmount
 
-    useFrame(()=>{
-        if(isDone||completeFired.current) return;
+    useFrame(() => {
+        if (isDone || completeFired.current) return;
 
-        if(!isSanityDataLoaded()) return;
+        // Wait until Sanity data is loaded before starting warmup
+        if (!isSanityDataLoaded()) return;
 
         frameCount.current++;
 
-        const targetFrames = isLowTier ? 1:3;
+        // For low tier, we skip warmup, but still wait 1 frame for entrance to mount
+        const targetFrames = isLowTier ? 1 : 3;
 
-        if(frameCount.current >= targetFrames){
+        if (frameCount.current >= targetFrames) {
             completeFired.current = true;
 
-            const finishWarmup = () =>{
-                const warmupDuration = ((performance.now()-warmupStart.current)/1000).toFixed(2);
-
-                requestAnimationFrame(()=>{
+            const finishWarmup = () => {
+                
+                requestAnimationFrame(() => {
                     setIsDone(true);
                     onWarmupComplete?.();
                 });
             };
-            if(isLowTier){
+
+            // On low tier, bypass intense gl.compileAsync to save memory and avoid Context Lost
+            if (isLowTier) {
                 finishWarmup();
                 return;
             }
-            if(gl.compileAsync){
-                gl.compileAsync(scene, camera , scene)
-                .then(finishWarmup)
-                .catch((err)=>{
-                    console.error('Async completion failed, falling back to sync',err);
-                    gl.compile(scene, camera);
-                    finishWarmup();
-                });
-            } else{
-                gl.compile(scene,camera);
+
+            // Force compile all shaders in the scene (including warm-up rooms)
+            // Use 2026 compileAsync to avoid blocking the main thread!
+            if (gl.compileAsync) {
+                gl.compileAsync(scene, camera, scene)
+                    .then(finishWarmup)
+                    .catch((err) => {
+                        console.error('Async compilation failed, falling back to sync', err);
+                        gl.compile(scene, camera);
+                        finishWarmup();
+                    });
+            } else {
+                gl.compile(scene, camera);
                 finishWarmup();
             }
         }
     });
 
-    if(isDone) return null;
-    if(isLowTier) return null;
+    if (isDone) return null;
 
-    const noop = ()=>{};
+    // Do not mount rooms at all on low end devices to prevent WebGL Context Lost
+    if (isLowTier) return null;
 
-    return(
-        <group position={[0,-500,0]}>
-            <Suspense fallback = {null}>
-                <group position={[-20,0,0]}>
-                    <GalleryRoom showRoom = {true} onReady = {noop} isExisting = {false} isWarmup = {true}/>
+    // Dummy handlers to prevent errors (rooms expect these props)
+    const noop = () => {};
+
+    return (
+        <group position={[0, -500, 0]}>
+            {/* Mount all rooms in Suspense - positioned far below camera */}
+            <Suspense fallback={null}>
+                <group position={[-20, 0, 0]}>
+                    <GalleryRoom showRoom={true} onReady={noop} isExiting={false} isWarmup={true} />
                 </group>
             </Suspense>
+            <Suspense fallback={null}>
+                <group position={[20, 0, 0]}>
+                    <StudioRoom showRoom={true} onReady={noop} isExiting={false} isWarmup={true} />
+                </group>
+            </Suspense>
+            {AboutRoom && (
+                <Suspense fallback={null}>
+                    <group position={[-20, 0, -50]}>
+                        <AboutRoom showRoom onReady={noop} isExiting={false} isWarmup />
+                    </group>
+                </Suspense>
+            )}
+            {ContactRoom && (
+                <Suspense fallback={null}>
+                    <group position={[20, 0, -50]}>
+                        <ContactRoom showRoom onReady={noop} isExiting={false} isWarmup />
+                    </group>
+                </Suspense>
+            )}
         </group>
-    )
-}
+    );
+};
 
-export default RoomWarmUp;
+export default RoomWarmup;

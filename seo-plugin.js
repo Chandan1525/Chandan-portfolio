@@ -325,6 +325,7 @@ export function generateSeoHtml() {
 
     return {
         name: 'sanity-seo-plugin',
+        apply: 'build',
 
         // Serve llms.txt in local development mode
         configureServer(server) {

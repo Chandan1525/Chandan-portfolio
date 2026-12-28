@@ -1,18 +1,22 @@
 import { useState, Suspense, useEffect, useCallback, useLayoutEffect, lazy } from "react";
-import { Canvas, useThree, useFrame, useLoader } from '@react-three/fiber';
+import { Canvas, useLoader } from '@react-three/fiber';
 import { Preload, useTexture, Text, PerformanceMonitor, usePerformanceMonitor } from '@react-three/drei';
-import * as THREE from 'three';
 // import posthog from 'posthog-js';
 import './styles/main.scss';
-import {PerformanceProvider, usePerformance} from './context/PerformanceContext';
-import {AudioProvider, useAudio} from './context/AudioManager'
-import { SceneProvider, useScene } from "./context/SceneContext";
-import NavigationUI from './components/ui/NavigationUI'
-import GlobalOverlay from './components/ui/GlobalOverlay'
-import {useDocumentMeta} from './hooks/useDocumentMeta';
-import { loadSanityData } from './hooks/useSanityData';
 import Preloader from './components/dom/Preloader'
 import PaperTransaction from './components/dom/PaperTransaction'
+import {AudioProvider, useAudio} from './context/AudioManager'
+
+import {PerformanceProvider, usePerformance} from './context/PerformanceContext';
+import { SceneProvider, useScene } from "./context/SceneContext";
+import NavigationUI from './components/ui/NavigationUI'
+import GlobalOverlay from './components/ui/GlobalOverlay';
+import CorridorEdges from './components/dom/CorridorEdges';
+import {useDocumentMeta} from './hooks/useDocumentMeta';
+import posthog from "posthog-js";
+import { loadSanityData } from './hooks/useSanityData';
+
+
 
 const Experience = lazy(()=> import('./components/canvas/Experience'));
 
@@ -82,22 +86,6 @@ const GlobalAudioEnabler = () => {
   return null;
 };
 
-const PaperSceneBackground = () =>{
-  const{scene} = useThree();
-  const texture = useTexture('/textures/paper-texture.webp');
-
-  useEffect(()=>{
-    texture.colorSpace = THREE.SRGBColorSpace;
-    scene.background = texture;
-
-    return() => {
-      scene.background = null;
-    };
-  },[scene,texture]);
-
-  return null;
-};
-
 function DocumentMetaBridge(){
   useDocumentMeta();
   const {initialRoom, deeplinkHandled, hasEntered, teleportTo, markEntered} = useScene();
@@ -113,6 +101,7 @@ function DocumentMetaBridge(){
 }
 
 function AppContent() {
+  const { hasEntered } = useScene();
   const[isLoaded, setIsLoaded] = useState(false);
   const[sceneReady, setSceneReady] = useState(false);
 
@@ -128,8 +117,7 @@ function AppContent() {
 
   return(
     <>
-      <AudioProvider>
-        <SceneProvider>
+
           <DocumentMetaBridge/>
           <GlobalAudioEnabler/>
           <div className="app">
@@ -161,7 +149,6 @@ function AppContent() {
                 />                 
 
                 <Suspense fallback={null}>
-                  <PaperSceneBackground />
                   <Experience
                     isLoaded={isLoaded}
                     onSceneReady = {handleSceneReady}
@@ -172,9 +159,10 @@ function AppContent() {
               </Canvas>
             </div>  
 
+            {!hasEntered && <CorridorEdges />}
             {isLoaded &&(
               <>
-                <NavigationUI />
+                {hasEntered && <NavigationUI />}
                 <GlobalOverlay />
                 <PaperTransaction />
               </>
@@ -184,8 +172,7 @@ function AppContent() {
               onComplete = {()=>setIsLoaded(true)}
             />  
           </div> 
-        </SceneProvider>
-      </AudioProvider>
+
     </> 
   )
 }
@@ -205,7 +192,11 @@ export default function App() {
   return (
     <PerformanceProvider>
       <AchievementsProvider>
-        <AppContent />
+        <AudioProvider>
+          <SceneProvider>
+            <AppContent />
+          </SceneProvider>
+        </AudioProvider>
       </AchievementsProvider>
     </PerformanceProvider>
   );
