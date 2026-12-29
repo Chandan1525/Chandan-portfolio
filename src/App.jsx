@@ -10,6 +10,7 @@ import {AudioProvider, useAudio} from './context/AudioManager'
 import {PerformanceProvider, usePerformance} from './context/PerformanceContext';
 import { SceneProvider, useScene } from "./context/SceneContext";
 import NavigationUI from './components/ui/NavigationUI'
+import EntranceBrightnessUI from './components/ui/EntranceBrightnessUI';
 import GlobalOverlay from './components/ui/GlobalOverlay';
 import CorridorEdges from './components/dom/CorridorEdges';
 import {useDocumentMeta} from './hooks/useDocumentMeta';
@@ -101,7 +102,7 @@ function DocumentMetaBridge(){
 }
 
 function AppContent() {
-  const { hasEntered } = useScene();
+  const { hasEntered, isTeleporting } = useScene();
   const[isLoaded, setIsLoaded] = useState(false);
   const[sceneReady, setSceneReady] = useState(false);
 
@@ -162,6 +163,7 @@ function AppContent() {
             {!hasEntered && <CorridorEdges />}
             {isLoaded &&(
               <>
+                {!hasEntered && !isTeleporting && <EntranceBrightnessUI />}
                 {hasEntered && <NavigationUI />}
                 <GlobalOverlay />
                 <PaperTransaction />

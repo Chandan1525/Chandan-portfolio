@@ -1,0 +1,89 @@
+// === ENTRANCE TOP-RIGHT BRIGHTNESS SLIDER ===
+.entrance-brightness-hud {
+    position: fixed;
+    top: 14px;
+    right: 20px;
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    pointer-events: none;
+
+    .entrance-brightness-card {
+        pointer-events: auto;
+        position: relative;
+        width: 162px;
+        padding: 10px 12px 12px;
+        background: #ffffff;
+        filter: drop-shadow(0 3px 10px rgba(0, 0, 0, 0.14));
+        clip-path: polygon(0% 0%, 100% 0%,
+            99% 14%, 100% 34%, 98% 58%, 100% 82%, 99% 100%,
+            84% 98%, 68% 100%, 48% 97%, 28% 100%, 12% 98%, 0% 100%,
+            1% 78%, 0% 52%, 2% 28%, 0% 0%);
+
+        &::before {
+            content: '';
+            position: absolute;
+            inset: -15%;
+            background:
+                linear-gradient(rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0.4)),
+                url('/textures/paper-texture.webp') center center / cover;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        &::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 40' preserveAspectRatio='none'%3E%3Cpath d='M0 0 L100 0 L99 6 L100 14 L98 24 L100 33 L99 40 L84 39 L68 40 L48 38.5 L28 40 L12 39 L0 40 L1 31 L0 21 L2 11 L0 0 Z' fill='none' stroke='%231a1a1a' stroke-width='1.1'/%3E%3C/svg%3E") 0 0 / 100% 100%;
+        }
+    }
+
+    .entrance-slider-group {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+
+        .entrance-slider-label {
+            display: flex;
+            justify-content: space-between;
+            font-family: 'Cabin Sketch', sans-serif;
+            font-size: 14px;
+            font-weight: 700;
+            color: #1a1a1a;
+            line-height: 1;
+        }
+
+        .paper-slider {
+            appearance: none;
+            width: 100%;
+            height: 4px;
+            background: #ccc;
+            border-radius: 2px;
+            outline: none;
+            cursor: pointer;
+
+            &::-webkit-slider-thumb {
+                appearance: none;
+                width: 15px;
+                height: 15px;
+                border-radius: 50%;
+                background: #1a1a1a;
+                cursor: pointer;
+                box-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+            }
+
+            &::-moz-range-thumb {
+                width: 15px;
+                height: 15px;
+                border-radius: 50%;
+                background: #1a1a1a;
+                cursor: pointer;
+                box-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+                border: none;
+            }
+        }
+    }
+}

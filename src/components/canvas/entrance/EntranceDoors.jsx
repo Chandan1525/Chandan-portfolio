@@ -9,7 +9,8 @@ import '../shaders/RevealMaterial'; // Registers alpha-discard reveal shader
 const files = {};
 for (const name of ['bricks', 'stone-path', 'tree_sketch',
   'mouse_hanging', 'cat_front_body', 'belka', 'sign', 'window_bg',
-  'window_sketch', 'avatar_window_body', 'avatar_window_hand', 'pot_with_duck']) {
+  'window_sketch', 'wall_bulb', 'wall_bulb_lit',
+  'avatar_window_body', 'avatar_window_hand', 'pot_with_duck']) {
   files[name] = '/textures/entrance/' + name + '.webp';
 }
 for (const side of ['left', 'right']) {
@@ -332,6 +333,19 @@ export default function EntranceDoors({
           <mesh position={[0,0,0.02*h]}>
             <planeGeometry args={[0.65*h, 0.65*h]} />
             <meshBasicMaterial colorWrite={false} depthWrite={false} />
+          </mesh>
+        </group>
+        {/* Hand-drawn wall bulb between the door and the window */}
+        <group position={[0.58 * h, 0.82 * h, 0.03 * h]}>
+          <mesh name="entrance-bulb" raycast={noHit}>
+            <planeGeometry args={[0.21 * h, 0.21 * h]} />
+            <meshBasicMaterial map={maps.wall_bulb} toneMapped={false}
+              transparent alphaTest={0.015} side={THREE.DoubleSide} />
+          </mesh>
+          <mesh name="entrance-bulb-glow" position={[0, -0.01 * h, 0.003 * h]} raycast={noHit}>
+            <planeGeometry args={[0.28 * h, 0.28 * h]} />
+            <meshBasicMaterial map={maps.wall_bulb_lit} toneMapped={false}
+              transparent opacity={0} depthWrite={false} side={THREE.DoubleSide} />
           </mesh>
         </group>
         {art('pot_with_duck', 1.06, 0.14, 0.12, 1.16, 0.58)}

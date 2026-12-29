@@ -6,6 +6,7 @@ import gsap from 'gsap';
 import MessagePaper from './MessagePaper';
 import SocialBarrel from './SocialBarrel';
 import { useScene } from '../../../../context/SceneContext';
+import { NIGHT_LIGHT_THRESHOLD } from '../../corridor/paperLighting';
 import GalleryClouds from '../Gallery/GalleryClouds';
 import { useAchievements } from '../../../../context/AchievementsContext';
 import { useAudio } from '../../../../context/AudioManager';
@@ -292,7 +293,7 @@ const ContactRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
         // The original lighthouse is off-screen in portrait. Keep the lamp in
         // frame in low light, restoring the original position in daylight.
         const originalX = LATARNIA_SETTINGS.position[0];
-        const lampX = lightIntensity.current <= 0.25 ? Math.max(originalX, -7.5 * camera.aspect) : originalX;
+        const lampX = lightIntensity.current <= NIGHT_LIGHT_THRESHOLD ? Math.max(originalX, -7.5 * camera.aspect) : originalX;
         lighthouse.current.position.x = THREE.MathUtils.damp(lighthouse.current.position.x, lampX, 8, delta);
         // Update room origin for paint shader
         updateRoomOrigin(groupRef);

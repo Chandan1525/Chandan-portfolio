@@ -1,5 +1,5 @@
 import { useCallback } from 'react';
-import { LitSegment } from './corridor/CorridorLighting';
+import { LitEntrance } from './corridor/CorridorLighting';
 import { useCorridorLighting } from './corridor/useCorridorLighting';
 
 import InfiniteCorridorManager from './corridor/InfiniteCorridorManager';
@@ -82,13 +82,13 @@ const Experience = ({ onSceneReady, performanceTier }) => {
 
             {/* Keep the facade and approach on the same dimmer during entry. */}
             {!hasEntered && (
-                <LitSegment lighting={lighting}>
+                <LitEntrance lighting={lighting} doorZ={ENTRANCE_DOORS_Z} corridorHeight={8} corridorWidth={15}>
                     <EmptyCorridor />
                     <EntranceDoors
                         position={[0, 0, ENTRANCE_DOORS_Z]}
                         onComplete={handleEntranceComplete}
                     />
-                </LitSegment>
+                </LitEntrance>
             )}
 
             {/* === INFINITE CORRIDOR (segment -1 SegmentDoors hidden during entrance) === */}

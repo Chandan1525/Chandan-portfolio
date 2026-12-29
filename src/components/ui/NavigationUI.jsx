@@ -1,4 +1,4 @@
-﻿import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useScene } from '../../context/SceneContext';
 import { useAudio } from '../../context/AudioManager';
 import AchievementPopup from './AchievementPopup';
@@ -58,9 +58,8 @@ function RoomMap({ current, navigate }) {
 }
 
 export default function NavigationUI() {
-    const { lightIntensity, setLightIntensity, currentRoom, isInRoom, requestExit, exitRequested, teleportTo, isTeleporting } = useScene();
+    const { lightLevel, setLightIntensity, currentRoom, isInRoom, requestExit, exitRequested, teleportTo, isTeleporting } = useScene();
     const { isMuted, toggleMute, globalVolume, setGlobalVolume } = useAudio();
-    const [intensity, setIntensity] = useState(() => lightIntensity.current);
     const [panel, setPanel] = useState(null);
     const [hidden, setHidden] = useState(false);
     const trigger = useRef(null);
@@ -158,10 +157,7 @@ export default function NavigationUI() {
                         {map ? <RoomMap current={currentRoom} navigate={navigate} /> : (
                             <div className="audio-sliders-container">
                                 <SettingsSlider label="SFX" ariaLabel="SFX volume" value={globalVolume} onChange={setGlobalVolume} />
-                                <SettingsSlider label="Light Intensity" value={intensity} onChange={value => {
-                                    setLightIntensity(value);
-                                    setIntensity(value);
-                                }} />
+                                <SettingsSlider label="Light Intensity" value={lightLevel} onChange={setLightIntensity} />
                             </div>
                         )}
                     </div>

@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, useCallback, useMemo, useRef} from "react";
 import { getInitialRoomFromUrl } from '../hooks/useDocumentMeta';
+import { NIGHT_LIGHT_THRESHOLD } from '../components/canvas/corridor/paperLighting';
 
 const SceneContext = createContext(null);
 
@@ -13,7 +14,11 @@ export const useScene = ()=>{
 
 export const SceneProvider = ({children}) => {
     const lightIntensity = useRef(1);
-    const setLightIntensity = useCallback(value => { lightIntensity.current = value; }, []);
+    const [lightLevel, setLightLevelState] = useState(1);
+    const setLightIntensity = useCallback(value => {
+        lightIntensity.current = value;
+        setLightLevelState(value);
+    }, []);
     const initialRoom = useRef(getInitialRoomFromUrl());
     const deeplinkHandled = useRef(false);
 
@@ -120,6 +125,8 @@ export const SceneProvider = ({children}) => {
 
     const value = useMemo(()=>({
         lightIntensity,
+        lightLevel,
+        nightThreshold: NIGHT_LIGHT_THRESHOLD,
         setLightIntensity,
         currentRoom,
         hasEntered,
@@ -149,6 +156,7 @@ export const SceneProvider = ({children}) => {
         finishPaperOpen,
         cancelTeleport,
     }),[
+        lightLevel,
         setLightIntensity,
         currentRoom,
         hasEntered,

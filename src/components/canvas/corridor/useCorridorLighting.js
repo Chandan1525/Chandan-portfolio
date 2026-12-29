@@ -2,6 +2,7 @@ import { useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { Color, MathUtils } from 'three';
 import { useScene } from '../../../context/SceneContext';
+import { NIGHT_LIGHT_THRESHOLD } from './paperLighting';
 
 export function fade(progress, enabled, delta) {
     return MathUtils.clamp(progress + (enabled ? delta : -delta) / 0.5, 0, 1);
@@ -20,7 +21,7 @@ export function useCorridorLighting() {
     useFrame(({ scene }, delta) => {
         const lighting = lightingRef.current;
         const level = lightIntensity.current;
-        lighting.dark = level <= 0.25;
+        lighting.dark = level <= NIGHT_LIGHT_THRESHOLD;
         lighting.progress = fade(lighting.progress, lighting.dark, delta);
         lighting.ceiling.value = MathUtils.smoothstep(lighting.progress, 0, 1);
         // Keep a little paper detail even between pools of light at zero.

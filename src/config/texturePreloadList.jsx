@@ -24,6 +24,8 @@ export const ENTRANCE_TEXTURES = [
     // Characters/Objects
     '/textures/entrance/cat_front_body.webp',
     '/textures/entrance/window_sketch.webp',
+    '/textures/entrance/wall_bulb.webp',
+    '/textures/entrance/wall_bulb_lit.webp',
     '/textures/entrance/avatar_window_body.webp',
     '/textures/entrance/avatar_window_hand.webp',
     '/textures/entrance/tree_sketch.webp',

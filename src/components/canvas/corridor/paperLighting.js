@@ -1,3 +1,6 @@
+// Shared night activation threshold across entrance, corridor, rooms, and UI (40%).
+export const NIGHT_LIGHT_THRESHOLD = 0.4;
+
 // The paper artwork uses unlit materials. Apply light in world space after
 // texture/reveal shading but before fog, preserving the ink and transparency.
 export function illuminate(material, uniforms, effect) {
