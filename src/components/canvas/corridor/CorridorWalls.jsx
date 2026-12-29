@@ -1,7 +1,7 @@
 import { useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
-import { useTexture } from '@react-three/drei';
+import { useArtTexture } from '../useArtTexture';
 
 // Import constants to match CorridorSegment logic
 // Note: In a real project these might be in a shared config file.
@@ -82,21 +82,21 @@ const CorridorWalls = ({ zStart = 10, length = 80, doorPositions = [], zClip = 1
     // USTAWIENIA PODŁOGI (FLOOR SETTINGS)
     // =============================================
     // Tekstura kawałka podłogi - ręcznie rysowane deski
-    const floorTexture = useTexture('/textures/corridor/kawalekpodlogi.webp');
+    const floorTexture = useArtTexture('/textures/corridor/kawalekpodlogi.svg');
     floorTexture.wrapS = floorTexture.wrapT = THREE.ClampToEdgeWrapping;
 
     // Tekstura listwy przypodłogowej (baseboards)
     // Wymiary obrazka: 1582 x 94 px → aspect ratio 16.83:1
-    const baseboardTexture = useTexture('/textures/corridor/texturadoprogow.webp');
+    const baseboardTexture = useArtTexture('/textures/corridor/texturadoprogow.svg');
     baseboardTexture.wrapS = baseboardTexture.wrapT = THREE.RepeatWrapping;
     baseboardTexture.colorSpace = THREE.SRGBColorSpace;
 
     // Load wall texture
-    const wallTexture = useTexture('/textures/corridor/wall_texture.webp');
+    const wallTexture = useArtTexture('/textures/corridor/wall_texture.svg');
     wallTexture.wrapS = wallTexture.wrapT = THREE.RepeatWrapping;
 
     // Load ceiling texture
-    const ceilingTexture = useTexture('/textures/corridor/ceiling_texture.webp');
+    const ceilingTexture = useArtTexture('/textures/corridor/ceiling_texture.svg');
     ceilingTexture.wrapS = ceilingTexture.wrapT = THREE.RepeatWrapping;
 
     // Calculate effective geometry based on clipping

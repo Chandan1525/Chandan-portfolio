@@ -2,14 +2,13 @@ import { useRef, useState, useEffect, useMemo, useCallback, memo } from 'react';
 import { useFrame, useThree, useLoader } from '@react-three/fiber';
 import * as THREE from 'three';
 import gsap from 'gsap';
-import { CONTENT_DATA, PLATFORM_CONFIG, getLatestContent } from './contentData';
+import { studioProfiles } from './contentData';
 import { useScene } from '../../../../context/SceneContext';
 import { useAchievements } from '../../../../context/AchievementsContext';
 import { TextureLoader } from 'three';
 import FloatingCodeParticles from './FloatingCodeParticles';
-import { PositionalAudio } from '@react-three/drei';
+import { PositionalAudio, Text } from '@react-three/drei';
 import { useAudio } from '../../../../context/AudioManager';
-import { useStudioContent } from '../../../../hooks/useSanityData';
 import '../../shaders/RevealMaterial';
 import { isTouchDevice } from '../../../../utils/deviceDetect';
 import { usePaintMaterial } from '../Gallery/usePaintMaterial';
@@ -41,7 +40,7 @@ export const AUDIO_SETTINGS = {
 // CONFIG - Adjust these values as needed
 // ============================================
 const TOWER_RADIUS = 2.2; // All monitors at same distance from center (smaller = narrower)
-const MONITORS_PER_RING = 4; // How many monitors per vertical level
+const MONITORS_PER_RING = studioProfiles.length; // How many monitors per vertical level
 const FALL_SPEED = 0.3; // How fast monitors fall down
 const TOWER_HEIGHT = 12; // Total visible height of tower
 const VERTICAL_SPACING = 2.5; // Space between monitor rings
@@ -100,10 +99,6 @@ const StudioRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
     const { globalVolume, isMuted } = useAudio();
     const effectiveVolume = isMuted ? 0 : AUDIO_SETTINGS.volume * globalVolume;
 
-    // Pobieranie danych z Sanity.io (fallback do starych danych)
-    const sanityContent = useStudioContent();
-    const activeContent = sanityContent || CONTENT_DATA;
-
     const audioRef = useRef();
     useEffect(() => {
         if (audioRef.current && audioRef.current.setVolume) {
@@ -145,11 +140,6 @@ const StudioRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
         }
     }, [showRoom, isWarmup, isTeleporting]);
 
-    const latestContent = useMemo(() => {
-        if (!activeContent || activeContent.length === 0) return null;
-        return [...activeContent].sort((a, b) => new Date(b.date) - new Date(a.date))[0];
-    }, [activeContent]);
-
     // Monitor Y offsets for falling animation (mutable)
     const monitorOffsets = useRef([]);
     // Refs to monitor meshes for direct position updates (avoids 28 useFrame hooks)
@@ -181,41 +171,22 @@ const StudioRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
         }
     });
 
-    // Build cylindrical tower - all monitors at same radius, shuffled content, staggered heights
+    // Build cylindrical tower - all monitors at same radius, rotating profile order, staggered heights
     const monitorData = useMemo(() => {
         const items = [];
 
-        // Shuffle content for mixed appearance (seeded for consistency)
-        let shuffledContent = [...activeContent].sort(() => 0.5 - Math.random());
-        
-        // Ensure the tower is extremely tall (at least 12 rings = 48 items)
-        // so that the teleportation boundaries are far outside the camera's view.
-        if (shuffledContent.length > 0) {
-            while (shuffledContent.length < 48) {
-                shuffledContent = [...shuffledContent, ...[...activeContent].sort(() => 0.5 - Math.random())];
-            }
-        }
-
-        // Calculate how many rings we need
-        const totalMonitors = shuffledContent.length;
-        const ringsNeeded = Math.ceil(totalMonitors / MONITORS_PER_RING);
+        // Twelve rings keep the wraparound outside the camera view.
+        const ringsNeeded = 12;
 
         let contentIndex = 0;
         const currentRadius = responsiveParams.towerRadius;
 
-        for (let ring = 0; ring < ringsNeeded && contentIndex < shuffledContent.length; ring++) {
+        for (let ring = 0; ring < ringsNeeded; ring++) {
             const angleStep = (Math.PI * 2) / MONITORS_PER_RING;
             const angleOffset = ring % 2 === 0 ? 0 : angleStep / 2; // Offset alternate rings
 
-            for (let i = 0; i < MONITORS_PER_RING && contentIndex < shuffledContent.length; i++) {
-                const contentItem = shuffledContent[contentIndex];
-                const platform = PLATFORM_CONFIG[contentItem.platform] || {
-                    shape: contentItem.device || 'monitor',
-                    color: '#ffffff',
-                    accentColor: '#cccccc',
-                    icon: '🌐',
-                    label: contentItem.platform || 'Web',
-                };
+            for (let i = 0; i < MONITORS_PER_RING; i++) {
+                const contentItem = studioProfiles[(i + ring) % MONITORS_PER_RING];
                 const angle = i * angleStep + angleOffset;
 
                 const x = Math.cos(angle) * currentRadius;
@@ -227,7 +198,7 @@ const StudioRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
                 const finalY = baseY + yJitter;
 
                 let width, height, depth;
-                const deviceShape = contentItem.device || platform.shape || 'monitor';
+                const deviceShape = contentItem.device;
                 switch (deviceShape) {
                     case 'tv':
                         width = 1.6; height = 1.187; depth = 1.0; // Legacy 1.348 ratio
@@ -251,8 +222,6 @@ const StudioRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
                     width, height, depth,
                     angle: angle,
                     rot: -angle + Math.PI / 2,
-                    platformConfig: platform,
-                    isLatest: latestContent ? contentItem.id === latestContent.id : false,
                 });
 
                 contentIndex++;
@@ -269,7 +238,7 @@ const StudioRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
         const totalHeight = Math.max(VERTICAL_SPACING * 3, maxBaseY - minBaseY + VERTICAL_SPACING);
 
         return { items, totalHeight };
-    }, [latestContent?.id, responsiveParams.towerRadius, activeContent]);
+    }, [responsiveParams.towerRadius]);
 
     // Destructure for easier access
     const monitors = monitorData.items;
@@ -561,7 +530,7 @@ const StudioRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
                         item={item}
                         index={index}
                         meshRef={(el) => { monitorRefs.current[index] = el; }}
-                        isSelected={selectedMonitor?.id === item.id}
+                        isSelected={selectedMonitor?.index === item.index}
                         onMonitorClick={handleMonitorClick}
                         disabled={isAnimating}
                         paintOnBeforeCompile={paintOnBeforeCompile}
@@ -583,6 +552,21 @@ const StudioRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
 // MONITOR BLOCK COMPONENT - with Paint Reveal on Hover
 // Uses proven two-box approach: painted box behind + sketch box with revealMaterial in front
 // ===========================================
+function StudioPortrait({ item, paintOnBeforeCompile }) {
+    const portrait = useLoader(TextureLoader, item.portrait);
+    const aspect = portrait.image.width / portrait.image.height;
+    // Fit in physical screen units: the same phone artwork also appears on a wide monitor.
+    const height = Math.min(item.height * (item.device === 'phone' ? 0.64 : 0.72), item.width * 0.86 / aspect);
+    const y = height / 2 - item.height * 0.40;
+    return (
+        <mesh position={[item.device === 'monitor' ? -0.43 : 0, y, item.depth / 2 + 0.002]} raycast={() => null}>
+            <planeGeometry args={[height * aspect, height]} />
+            <meshBasicMaterial map={portrait} color="#e0e0e0" alphaTest={0.45}
+                onBeforeCompile={paintOnBeforeCompile} />
+        </mesh>
+    );
+}
+
 const MonitorBlock = memo(({ item, meshRef, isSelected, onMonitorClick, disabled, paintOnBeforeCompile, paintUniforms }) => {
     // Position.y is updated directly by parent's useFrame via meshRef
     const paintedBoxRef = useRef();
@@ -596,15 +580,14 @@ const MonitorBlock = memo(({ item, meshRef, isSelected, onMonitorClick, disabled
     const matRef5 = useRef(); // -Z back
     const matRefs = [matRef0, matRef1, matRef2, matRef3, matRef4, matRef5];
 
-    // Check device types (prioritize Sanity 'device' field, fallback to platform defaults)
-    const deviceShape = item.device || (PLATFORM_CONFIG[item.platform]?.shape) || 'monitor';
-    const isBlogMonitor = deviceShape === 'monitor';
+    const deviceShape = item.device;
+    const isMonitor = deviceShape === 'monitor';
     const isTvMonitor = deviceShape === 'tv';
     const isPhoneMonitor = deviceShape === 'phone';
 
     // Determine the URL for the front texture (custom or default)
     const frontTextureUrl = item.frontTexture || (
-        isBlogMonitor ? '/textures/studio/monitor_front.webp' :
+        isMonitor ? '/textures/studio/monitor_front.webp' :
             isTvMonitor ? '/textures/studio/tv_front.webp' :
                 '/textures/studio/phone_front.webp'
     );
@@ -615,7 +598,7 @@ const MonitorBlock = memo(({ item, meshRef, isSelected, onMonitorClick, disabled
 
     // Determine painted front texture URL
     const paintedFrontTextureUrl = isTouch ? dummyTex : (item.paintedFrontTexture || (
-        isBlogMonitor ? '/textures/studio/monitor_front_painted.webp' :
+        isMonitor ? '/textures/studio/monitor_front_painted.webp' :
             isTvMonitor ? '/textures/studio/tv_front_painted.webp' :
                 '/textures/studio/phone_front_painted.webp'
     ));
@@ -624,7 +607,7 @@ const MonitorBlock = memo(({ item, meshRef, isSelected, onMonitorClick, disabled
     const frontTex = useLoader(TextureLoader, frontTextureUrl);
     const frontPaintedTex = useLoader(TextureLoader, paintedFrontTextureUrl);
 
-    // Load Monitor textures (Blog) - shell + painted
+    // Load Monitor textures - shell + painted
     const monitorBack = useLoader(TextureLoader, '/textures/studio/monitor_back.webp');
     const monitorTop = useLoader(TextureLoader, '/textures/studio/monitor_top.webp');
     const monitorBottom = useLoader(TextureLoader, '/textures/studio/monitor_bottom.webp');
@@ -636,7 +619,7 @@ const MonitorBlock = memo(({ item, meshRef, isSelected, onMonitorClick, disabled
     const monitorLeftPainted = useLoader(TextureLoader, isTouch ? dummyTex : '/textures/studio/monitor_left_painted.webp');
     const monitorRightPainted = useLoader(TextureLoader, isTouch ? dummyTex : '/textures/studio/monitor_right_painted.webp');
 
-    // Load TV textures (YouTube) - shell + painted
+    // Load TV textures - shell + painted
     const tvBack = useLoader(TextureLoader, '/textures/studio/tv_back.webp');
     const tvTop = useLoader(TextureLoader, '/textures/studio/tv_top.webp');
     const tvBottom = useLoader(TextureLoader, '/textures/studio/tv_bottom.webp');
@@ -646,7 +629,7 @@ const MonitorBlock = memo(({ item, meshRef, isSelected, onMonitorClick, disabled
     const tvBottomPainted = useLoader(TextureLoader, isTouch ? dummyTex : '/textures/studio/tv_bottom_painted.webp');
     const tvSidePainted = useLoader(TextureLoader, isTouch ? dummyTex : '/textures/studio/tv_side_painted.webp');
 
-    // Load Phone textures (TikTok) - shell + painted
+    // Load Phone textures - shell + painted
     const phoneBack = useLoader(TextureLoader, '/textures/studio/phone_back.webp');
     const phoneSide = useLoader(TextureLoader, '/textures/studio/phone_side.webp');
     const phoneBackPainted = useLoader(TextureLoader, isTouch ? dummyTex : '/textures/studio/phone_back_painted.webp');
@@ -655,7 +638,7 @@ const MonitorBlock = memo(({ item, meshRef, isSelected, onMonitorClick, disabled
     // Build texture config for current device type
     // Each entry: { sketch, painted } — if painted is null, that face won't have reveal
     const faceConfig = useMemo(() => {
-        if (isBlogMonitor) {
+        if (isMonitor) {
             return [
                 { sketch: monitorRight, painted: monitorRightPainted },    // +X
                 { sketch: monitorLeft, painted: monitorLeftPainted },      // -X
@@ -685,7 +668,7 @@ const MonitorBlock = memo(({ item, meshRef, isSelected, onMonitorClick, disabled
         }
         return null;
     }, [
-        isBlogMonitor, isTvMonitor, isPhoneMonitor,
+        isMonitor, isTvMonitor, isPhoneMonitor,
         frontTex, frontPaintedTex,
         monitorBack, monitorTop, monitorBottom, monitorLeft, monitorRight,
         monitorBackPainted, monitorTopPainted, monitorBottomPainted, monitorLeftPainted, monitorRightPainted,
@@ -777,7 +760,7 @@ const MonitorBlock = memo(({ item, meshRef, isSelected, onMonitorClick, disabled
             <group ref={meshRef} position={[item.x, item.baseY, item.z]} rotation={[0, item.rot, 0]}>
                 <mesh frustumCulled={false}>
                     <boxGeometry args={[item.width, item.height, item.depth]} />
-                    <meshBasicMaterial color={item.platformConfig.color} />
+                    <meshBasicMaterial color="#ffffff" />
                 </mesh>
             </group>
         );
@@ -806,6 +789,16 @@ const MonitorBlock = memo(({ item, meshRef, isSelected, onMonitorClick, disabled
                 onMonitorClick(item);
             }}
         >
+            <Text
+                font="/fonts/CabinSketch-Bold.ttf"
+                fontSize={isTvMonitor ? 0.32 : isMonitor ? (item.portrait ? 0.17 : 0.24) : 0.085}
+                position={[isTvMonitor ? -0.14 : isMonitor && item.portrait ? 0.26 : 0,
+                    isMonitor || isTvMonitor ? 0.04 : 0.35, item.depth / 2 + 0.005]}
+                color="#1c1c1c" raycast={() => null}
+            >
+                {item.platform}
+            </Text>
+            {item.portrait && <StudioPortrait item={item} paintOnBeforeCompile={paintOnBeforeCompile} />}
             {/* PAINTED BOX (behind) — initially visible to force shader compilation during loading phase */}
             <mesh ref={paintedBoxRef} visible={true} frustumCulled={false}>
                 <boxGeometry args={[item.width, item.height, item.depth]} />

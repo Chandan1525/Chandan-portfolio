@@ -1,7 +1,8 @@
 import { DoorBulb } from './CorridorLighting';
 import { useRef, useState, useCallback, useEffect, useMemo } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
-import { Text, useTexture, PositionalAudio } from '@react-three/drei';
+import { Text, PositionalAudio } from '@react-three/drei';
+import { useArtTexture } from '../useArtTexture';
 import * as THREE from 'three';
 import gsap from 'gsap';
 import RoomInterior from './RoomInterior';
@@ -42,10 +43,10 @@ const DOOR_ALIGN_X = 1.2;
 
 // Door texture mapping - maps label to texture file
 const DOOR_TEXTURES = {
-    'THE GALLERY': '/textures/corridor/doors/drzwiprojekty.webp',
-    'THE STUDIO': '/textures/corridor/doors/drzwisocial.webp',
-    'THE ABOUT': '/textures/corridor/doors/drzwiabout.webp',
-    "LET'S CONNECT": '/textures/corridor/doors/drzwikontakt.webp',
+    'THE GALLERY': '/textures/corridor/doors/drzwiprojekty.svg',
+    'THE STUDIO': '/textures/corridor/doors/drzwisocial.svg',
+    'THE ABOUT': '/textures/corridor/doors/drzwiabout.svg',
+    "LET'S CONNECT": '/textures/corridor/doors/drzwikontakt.svg',
 };
 
 // Painted (colored) variants for brush-stroke reveal on hover
@@ -191,7 +192,7 @@ const DoorSection = ({
     const currentTilt = useRef(0);
 
     // Load wall texture
-    const originalWallTexture = useTexture('/textures/corridor/wall_texture.webp');
+    const originalWallTexture = useArtTexture('/textures/corridor/wall_texture.svg');
 
     // Clone texture to have independent repeat settings (fixes scaling issues)
     const wallTexture = useMemo(() => {
@@ -211,21 +212,21 @@ const DoorSection = ({
 
     // Load door textures - use the right texture based on label
     const doorTexturePath = DOOR_TEXTURES[label] || DOOR_TEXTURES['THE GALLERY'];
-    const doorTexture = useTexture(doorTexturePath);
+    const doorTexture = useArtTexture(doorTexturePath);
 
     const isTouch = isTouchDevice();
     const dummyTex = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
 
     const doorPaintedTexturePath = DOOR_PAINTED_TEXTURES[label] || DOOR_PAINTED_TEXTURES['THE GALLERY'];
-    const doorPaintedTexture = useTexture(isTouch ? dummyTex : doorPaintedTexturePath);
-    const frameTexture = useTexture('/textures/corridor/doors/ramkasingledoors.webp');
-    const handleTexture = useTexture('/textures/corridor/doors/klamkadodrzwi.webp');
-    const handlePaintedTexture = useTexture(isTouch ? dummyTex : '/textures/corridor/doors/klamkadodrzwi_painted.webp');
-    const doorBackTexture = useTexture('/textures/corridor/doors/backsingledoors.webp');
-    const arrowTexture = useTexture('/textures/corridor/strzalka.webp');
+    const doorPaintedTexture = useArtTexture(isTouch ? dummyTex : doorPaintedTexturePath);
+    const frameTexture = useArtTexture('/textures/corridor/doors/ramkasingledoors.svg');
+    const handleTexture = useArtTexture('/textures/corridor/doors/klamkadodrzwi.svg');
+    const handlePaintedTexture = useArtTexture(isTouch ? dummyTex : '/textures/corridor/doors/klamkadodrzwi_painted.webp');
+    const doorBackTexture = useArtTexture('/textures/corridor/doors/backsingledoors.svg');
+    const arrowTexture = useArtTexture('/textures/corridor/strzalka.svg');
 
     // Baseboard texture for door sections (1582x94 px, aspect 16.83:1)
-    const baseboardTexture = useTexture('/textures/corridor/texturadoprogow.webp');
+    const baseboardTexture = useArtTexture('/textures/corridor/texturadoprogow.svg');
     baseboardTexture.wrapS = baseboardTexture.wrapT = THREE.RepeatWrapping;
     baseboardTexture.colorSpace = THREE.SRGBColorSpace;
 
@@ -939,11 +940,11 @@ const DoorSection = ({
     const handlePivotX = side === 'left' ? doorWidth * 0.25 : -doorWidth * 0.25;
 
     // Sign texture mapping - now uses a single empty sign texture
-    const signTextureUrl = '/textures/corridor/pustatabliczka.webp';
+    const signTextureUrl = '/textures/corridor/pustatabliczka.svg';
     const signLegacyRatio = 1.792; // 2752x1536
     const signHeight = 0.55;
     const signWidth = signHeight * signLegacyRatio;
-    const signTexture = useTexture(signTextureUrl);
+    const signTexture = useArtTexture(signTextureUrl);
 
     return (
         // Outer group at pivot position (outer edge of wall)
@@ -1075,6 +1076,7 @@ const DoorSection = ({
                         {label === 'THE GALLERY' && (
                             <group position={[0, 0, 0.01]}>
                                 <Text
+                                    sdfGlyphSize={128}
                                     font="/fonts/CabinSketch-Bold.ttf"
                                     fontSize={0.25}
                                     color="#111111"
@@ -1085,6 +1087,7 @@ const DoorSection = ({
                                     THE
                                 </Text>
                                 <Text
+                                    sdfGlyphSize={128}
                                     font="/fonts/CabinSketch-Bold.ttf"
                                     fontSize={0.25}
                                     color="#111111"
@@ -1099,6 +1102,7 @@ const DoorSection = ({
                         {label === 'THE STUDIO' && (
                             <group position={[0, 0, 0.01]}>
                                 <Text
+                                    sdfGlyphSize={128}
                                     font="/fonts/CabinSketch-Bold.ttf"
                                     fontSize={0.25}
                                     color="#111111"
@@ -1109,6 +1113,7 @@ const DoorSection = ({
                                     THE
                                 </Text>
                                 <Text
+                                    sdfGlyphSize={128}
                                     font="/fonts/CabinSketch-Bold.ttf"
                                     fontSize={0.25}
                                     color="#111111"
@@ -1122,6 +1127,7 @@ const DoorSection = ({
                         )}
                         {label === 'THE ABOUT' && (
                             <Text
+                                sdfGlyphSize={128}
                                 font="/fonts/CabinSketch-Bold.ttf"
                                 fontSize={0.30}
                                 color="#111111"
@@ -1134,6 +1140,7 @@ const DoorSection = ({
                         )}
                         {label === "LET'S CONNECT" && (
                             <Text
+                                sdfGlyphSize={128}
                                 font="/fonts/CabinSketch-Bold.ttf"
                                 fontSize={0.25}
                                 color="#111111"

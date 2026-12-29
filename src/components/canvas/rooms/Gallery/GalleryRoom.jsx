@@ -1,6 +1,7 @@
 import { useRef, useState, useMemo, useEffect, forwardRef, useImperativeHandle, memo } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
-import { Text, useTexture, Float, PositionalAudio } from '@react-three/drei';
+import { Html, Text, Float, PositionalAudio } from '@react-three/drei';
+import { useArtTexture } from '../../useArtTexture';
 import * as THREE from 'three';
 import gsap from 'gsap';
 import { Observer } from 'gsap/all';
@@ -12,7 +13,7 @@ import PaperMaterial from './PaperMaterial';
 // import GalleryClouds from './GalleryClouds';
 import { useAudio } from '../../../../context/AudioManager';
 import { usePaintMaterial } from './usePaintMaterial';
-import { useGalleryProjects } from '../../../../hooks/useSanityData';
+import { galleryProjects } from '../../../../config/galleryProjects';
 
 // Reusable Vector3 to avoid allocations in useFrame
 const _tempScale = new THREE.Vector3();
@@ -33,48 +34,17 @@ export const GALLERY_INTERACTION_AUDIO_SETTINGS = {
     rolloff: 2        // How fast the sound fades away (exponential)
 };
 
-// Define the unique projects and their textures
-const FALLBACK_PROJECTS = [
-    {
-        id: 'monetune',
-        title: 'MONETUNE',
-        front: '/textures/gallery/monetuneprzod.webp',
-        painted: '/textures/gallery/monetuneprzod_painted.webp',
-        url: 'https://monetune.pl',
-        description: 'MoneTune is a step-by-step blueprint that teaches beginners how to generate passive income using AI-created music. Without any musical skills, you will learn how to easily produce professional tracks, publish them on platforms like Spotify, and monetize your digital assets.',
-        techStack: ['/textures/gallery/wordpresslogo.webp', '/textures/gallery/elementorlogo.webp', '/textures/gallery/phplogo.webp', '/textures/gallery/csslogo.webp']
-    },
-    {
-        id: 'timber',
-        title: 'TIMBERKITTY',
-        front: '/textures/gallery/timberkittyprzod.webp',
-        painted: '/textures/gallery/timberkittyprzod_painted.webp',
-        url: 'https://timberkitty.netlify.app',
-        description: 'TimberKitty is an addictive, free-to-play browser arcade game built in pure JavaScript. Players control a lumberjack cat to chop wood, save birds, complete daily missions, and compete on global leaderboards.',
-        techStack: ['/textures/gallery/jslogo.webp', '/textures/gallery/htmllogo.webp', '/textures/gallery/csslogo.webp', '/textures/gallery/firebaselogo.webp']
-    },
-    {
-        id: 'young',
-        title: 'YOUNG MULTI',
-        front: '/textures/gallery/youngmultiprzod.webp',
-        painted: '/textures/gallery/youngmultiprzod_painted.webp',
-        url: 'https://young-multi-strona.netlify.app',
-        description: 'A sleek, modern concept website dedicated to the Polish rapper and creator Young Multi. It serves as a promotional landing page designed to highlight his personal brand, music, and online presence.',
-        techStack: ['/textures/gallery/reactlogo.webp', '/textures/gallery/tailwindlogo.webp', '/textures/gallery/htmllogo.webp', '/textures/gallery/netlifylogo.webp']
-    },
-    {
-        id: 'bio',
-        title: 'BIO',
-        front: '/textures/gallery/bioprzod.webp',
-        painted: '/textures/gallery/bioprzod_painted.webp',
-        url: 'https://tomkingbio.netlify.app',
-        description: 'A fast, modern personal bio page serving as a central hub for my digital footprint. It showcases my latest coding projects, web development services, YouTube videos, and recommended music artists.',
-        techStack: ['/textures/gallery/htmllogo.webp', '/textures/gallery/csslogo.webp', '/textures/gallery/jslogo.webp', '/textures/gallery/netlifylogo.webp']
-    },
-];
-
-const PROJECT_COUNT = 10; // Keep the count for the infinite scroll feel
 const GAP = 2.5;
+const MAX_SCROLL = GAP * (galleryProjects.length - 1);
+const clampScroll = value => THREE.MathUtils.clamp(value, 0, MAX_SCROLL);
+
+function closePosition(anchor, camera, { width, height }) {
+    const corner = new THREE.Vector3().setFromMatrixPosition(anchor.matrixWorld).project(camera);
+    return [
+        THREE.MathUtils.clamp((1 + corner.x) * width / 2, 30, width - 30),
+        THREE.MathUtils.clamp((1 - corner.y) * height / 2, 30, height - 30),
+    ];
+}
 
 // Zmień te wartości aby dopasować proporcje ptaka (legacy ratio 1.41)
 const BIRD_WIDTH = 0.49;
@@ -99,9 +69,8 @@ const GalleryRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
     }, [effectiveVolume]);
 
     const groupRef = useRef();
-    const [scrollOffset, setScrollOffset] = useState(0);
-    const targetScroll = useRef(0);
-    const currentScroll = useRef(0);
+    const targetScroll = useRef(MAX_SCROLL / 2);
+    const currentScroll = useRef(MAX_SCROLL / 2);
     const [selectedCard, setSelectedCard] = useState(null);
     const [globalIsAnimating, setGlobalIsAnimating] = useState(false);
     const cardRefs = useRef([]);
@@ -208,10 +177,6 @@ const GalleryRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
     // We use matchMedia('(hover: hover)') to detect devices with a cursor/hover capability
     const [canHover, setCanHover] = useState(() => typeof window !== 'undefined' ? window.matchMedia('(hover: hover)').matches : true);
 
-    // Pobieranie danych z Sanity.io (fallback do starych danych)
-    const sanityProjects = useGalleryProjects();
-    const activeProjects = sanityProjects || FALLBACK_PROJECTS;
-
     useEffect(() => {
         const mq = window.matchMedia('(hover: hover)');
         const handleHoverChange = (e) => setCanHover(e.matches);
@@ -220,96 +185,29 @@ const GalleryRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
     }, []);
 
     // Load all project front textures in a flat array
-    const textureUrls = activeProjects.map(p => p.front);
-    const projectTextures = useTexture(textureUrls);
+    const textureUrls = galleryProjects.map(p => p.front);
+    const projectTextures = useArtTexture(textureUrls);
 
     // Load painted textures only on desktop, fallback to front if mobile/touch
-    const paintedUrls = activeProjects.map(p => (canHover && p.painted) ? p.painted : p.front);
-    const paintedTextures = useTexture(paintedUrls);
+    const paintedUrls = galleryProjects.map(p => (canHover && p.painted) ? p.painted : p.front);
+    const paintedTextures = useArtTexture(paintedUrls);
 
     // Load the universal back texture and the button texture conditionally
-    const backTextureRaw = useTexture(canHover ? '/textures/gallery/tylkartki_painted.webp' : '/textures/gallery/tylkartki.webp');
-    const overlayTextureRaw = useTexture(canHover ? '/textures/gallery/przyciskdotylukartki_painted.webp' : '/textures/gallery/przyciskdotylukartki.webp');
+    const backTextureRaw = useArtTexture(canHover ? '/textures/gallery/tylkartki_painted.webp' : '/textures/gallery/tylkartki.svg');
+    const overlayTextureRaw = useArtTexture(canHover ? '/textures/gallery/przyciskdotylukartki_painted.webp' : '/textures/gallery/przyciskdotylukartki.svg');
 
-    // Preload tech stack logos to prevent stuttering on first flip
-    // We use the same conditional logic: painted on desktop, regular on touch
-    const allLogos = useMemo(() => {
-        const names = [
-            'csslogo', 'elementorlogo', 'firebaselogo', 'htmllogo',
-            'jslogo', 'netlifylogo', 'phplogo', 'reactlogo',
-            'tailwindlogo', 'wordpresslogo'
-        ];
-        return names.map(name => {
-            if (!canHover) return `/textures/gallery/${name}.webp`;
-            if (name === 'csslogo') return `/textures/gallery/css3logo_painted.webp`;
-            return `/textures/gallery/${name}_painted.webp`;
-        });
-    }, [canHover]);
-
-    useTexture(allLogos);
-
-    // Construct the full list of projects (repeated) with textures attached
-    const projects = useMemo(() => {
-        return Array.from({ length: PROJECT_COUNT }).map((_, i) => {
-            const projectIndex = i % activeProjects.length;
-            const projectData = activeProjects[projectIndex];
-
-            // Extract front texture
-            const frontTex = projectTextures[projectIndex];
-            const paintedTex = paintedTextures[projectIndex];
-
-            // Configure textures
-            if (frontTex) {
-                frontTex.colorSpace = THREE.SRGBColorSpace;
-                // frontTex.encoding = THREE.sRGBEncoding;
-            }
-            if (paintedTex) {
-                paintedTex.colorSpace = THREE.SRGBColorSpace;
-            }
-            if (backTextureRaw) {
-                backTextureRaw.colorSpace = THREE.SRGBColorSpace;
-            }
-            if (overlayTextureRaw) {
-                overlayTextureRaw.colorSpace = THREE.SRGBColorSpace;
-            }
-
-            // Map tech stack logos to the correct version (painted or regular)
-            const techStack = projectData.techStack.map(path => {
-                if (!canHover) return path; // Keep regular
-                const name = path.split('/').pop().replace('.webp', '');
-                if (name === 'csslogo') return '/textures/gallery/css3logo_painted.webp';
-                return `/textures/gallery/${name}_painted.webp`;
-            });
-
-            return {
-                ...projectData,
-                index: i,
-                frontTexture: frontTex,
-                paintedTexture: (paintedTex !== frontTex && canHover) ? paintedTex : null,
-                backTexture: backTextureRaw,
-                buttonTexture: overlayTextureRaw,
-                techStack: techStack
-            };
-        });
-    }, [activeProjects,
-        projectTextures,
-        paintedTextures,
-        backTextureRaw,
-        overlayTextureRaw,
-        canHover]);
+    const projects = useMemo(() => galleryProjects.map((project, index) => ({
+        ...project,
+        index,
+        frontTexture: projectTextures[index],
+        paintedTexture: canHover ? paintedTextures[index] : null,
+        backTexture: backTextureRaw,
+        buttonTexture: overlayTextureRaw,
+    })), [projectTextures, paintedTextures, backTextureRaw, overlayTextureRaw, canHover]);
 
     // Function to scroll to a specific project index
     const scrollToIndex = (index, onComplete) => {
-        const totalWidth = PROJECT_COUNT * GAP;
-        const targetScrollValue = index * GAP;
-        const currentScrollValue = currentScroll.current;
-
-        let diff = targetScrollValue - currentScrollValue;
-        const halfWidth = totalWidth / 2;
-        while (diff > halfWidth) diff -= totalWidth;
-        while (diff < -halfWidth) diff += totalWidth;
-
-        const finalTarget = currentScrollValue + diff;
+        const finalTarget = index * GAP;
 
         gsap.to(targetScroll, {
             current: finalTarget,
@@ -337,7 +235,7 @@ const GalleryRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
                 if (!showRoom || selectedCard !== null || globalIsAnimating || isTransitioning) return;
                 const orig = e.event;
                 orig.preventDefault();
-                targetScroll.current += orig.deltaY * 0.005;
+                targetScroll.current = clampScroll(targetScroll.current + orig.deltaY * 0.005);
             },
             onPress: (e) => {
                 if (!showRoom || selectedCard !== null || globalIsAnimating || isTransitioning) return;
@@ -352,7 +250,7 @@ const GalleryRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
                 if (orig.touches && orig.touches.length === 1) {
                     const deltaX = lastTouchX.current - orig.touches[0].clientX;
                     lastTouchX.current = orig.touches[0].clientX;
-                    targetScroll.current += deltaX * 0.008;
+                    targetScroll.current = clampScroll(targetScroll.current + deltaX * 0.008);
                 }
             }
         });
@@ -361,16 +259,17 @@ const GalleryRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
     }, [showRoom, selectedCard, globalIsAnimating]);
 
     useFrame((state, delta) => {
-        currentScroll.current = THREE.MathUtils.lerp(currentScroll.current, targetScroll.current, delta * 5);
+        currentScroll.current = THREE.MathUtils.lerp(currentScroll.current, targetScroll.current, Math.min(1, delta * 5));
     });
 
     // --- GEOMETRY & MATERIALS ---
-    const floorTexture = useTexture('/textures/gallery/floor.webp');
-    const railingTexture = useTexture('/textures/gallery/railing.webp');
-    const housesTexture = useTexture('/textures/gallery/domki.webp');
-    const cityTexture = useTexture('/textures/gallery/miastotlo.webp');
-    const birdTexture = useTexture('/textures/gallery/bird_gray.webp');
-    const clothespinTexture = useTexture('/textures/gallery/klamerka.webp');
+    const thresholdTexture = useArtTexture('/textures/corridor/texturadoprogow.svg');
+    const floorTexture = useArtTexture('/textures/gallery/floor.svg');
+    const railingTexture = useArtTexture('/textures/gallery/railing.svg');
+    const housesTexture = useArtTexture('/textures/gallery/domki.svg');
+    const cityTexture = useArtTexture('/textures/gallery/miastotlo.svg');
+    const birdTexture = useArtTexture('/textures/gallery/bird_gray.svg');
+    const clothespinTexture = useArtTexture('/textures/gallery/klamerka.svg');
 
     useEffect(() => {
         if (floorTexture) {
@@ -404,7 +303,7 @@ const GalleryRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
         const thresholdMat = new THREE.MeshBasicMaterial({
             color: '#e0e0e0',
             map: (() => {
-                const t = new THREE.TextureLoader().load('/textures/corridor/texturadoprogow.webp');
+                const t = thresholdTexture.clone();
                 t.colorSpace = THREE.SRGBColorSpace;
                 t.wrapS = t.wrapT = THREE.RepeatWrapping;
                 t.repeat.set(15 / 2.524, 1);
@@ -421,7 +320,7 @@ const GalleryRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
             rope: ropeMat,
             threshold: thresholdMat
         };
-    }, [floorTexture, onBeforeCompile]);
+    }, [floorTexture, thresholdTexture, onBeforeCompile]);
 
     const curve = useMemo(() => {
         return new THREE.CatmullRomCurve3([
@@ -518,11 +417,11 @@ const GalleryRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
                             ref={el => cardRefs.current[i] = el}
                             project={project}
                             clothespinTexture={clothespinTexture}
-                            total={PROJECT_COUNT}
                             currentScroll={currentScroll}
                             materials={materials}
                             curve={curve}
                             isSelected={selectedCard === i}
+                            showClose={selectedCard === i && showRoom && !globalIsAnimating && !isExiting && !isTeleporting}
                             scrollToIndex={scrollToIndex}
                             onClick={handleCardClick}
                             isMobile={!canHover} // Use hover capability for mobile behavior logic
@@ -690,7 +589,7 @@ const FlyingBird = ({ texture }) => {
 };
 
 // Sub-component for individual project cards
-const ProjectCard = memo(forwardRef(({ index, project, clothespinTexture, currentScroll, materials, curve, isSelected, scrollToIndex, onClick, isMobile, isTransitioning, paintProgress, roomOrigin }, ref) => {
+const ProjectCard = memo(forwardRef(({ index, project, clothespinTexture, currentScroll, materials, curve, isSelected, showClose, scrollToIndex, onClick, isMobile, isTransitioning, paintProgress, roomOrigin }, ref) => {
     const cardRef = useRef();
     const paperRef = useRef(); // Ref for the moving part (Paper)
     const materialRef = useRef();
@@ -1055,11 +954,7 @@ const ProjectCard = memo(forwardRef(({ index, project, clothespinTexture, curren
         // Skip position updates ONLY during flip animation, NOT during scroll
         if (isAnimating || isSelected) return;
 
-        const totalWidth = PROJECT_COUNT * GAP; // GAP is available in scope because we are in the file where GAP is defined
-        let rawX = (index * GAP) - currentScroll.current;
-        const halfWidth = totalWidth / 2;
-        let displayX = ((rawX + halfWidth) % totalWidth + totalWidth) % totalWidth - halfWidth;
-
+        const displayX = index * GAP - currentScroll.current;
         const u = (displayX + 16) / 32;
         const safeU = THREE.MathUtils.clamp(u, 0, 1);
         const pointOnCurve = curve.getPointAt(safeU);
@@ -1130,6 +1025,19 @@ const ProjectCard = memo(forwardRef(({ index, project, clothespinTexture, curren
                 ref={paperRef}
                 position={[0, -1.1, 0]}
             >
+                {showClose && (
+                    <Html center position={[0.75, -1, -0.03]} calculatePosition={closePosition}
+                        zIndexRange={[110, 110]}>
+                        <button type="button" className="nav-btn frame-close"
+                            aria-label="Close project details" autoFocus
+                            onPointerDown={event => event.stopPropagation()}
+                            onClick={handleClick}>
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M5 5L19 19M19 5L5 19" />
+                            </svg>
+                        </button>
+                    </Html>
+                )}
                 <mesh>
                     <planeGeometry args={[1.5, 2, 16, 16]} />
                     <PaperMaterial
@@ -1163,6 +1071,7 @@ const ProjectCard = memo(forwardRef(({ index, project, clothespinTexture, curren
 
                     {/* Warstwa 2: Napis OPEN PROJECT (bez eventów) */}
                     <Text
+                        sdfGlyphSize={128}
                         ref={openTextRef}
                         position={[0, 0, 0.01]}
                         fontSize={0.11}
@@ -1181,7 +1090,7 @@ const ProjectCard = memo(forwardRef(({ index, project, clothespinTexture, curren
                         onClick={(e) => {
                             if (isSelected && !isTransitioning) {
                                 e.stopPropagation();
-                                window.open(project.url, '_blank');
+                                window.open(project.url, '_blank', 'noopener,noreferrer');
                             }
                         }}
                         onPointerEnter={(e) => {
@@ -1209,6 +1118,7 @@ const ProjectCard = memo(forwardRef(({ index, project, clothespinTexture, curren
                     rotation={[Math.PI, 0, 0]}
                 >
                     <Text
+                        sdfGlyphSize={128}
                         ref={detailsTextRef1}
                         position={[0, 0.28, 0.01]} // Względem środka detailsGroupRef, wyżej
                         fontSize={0.10}
@@ -1222,6 +1132,7 @@ const ProjectCard = memo(forwardRef(({ index, project, clothespinTexture, curren
                     </Text>
 
                     <Text
+                        sdfGlyphSize={128}
                         ref={detailsTextRef2}
                         position={[0, 0.2, 0.01]} // Poniżej nagłówka
                         fontSize={0.06}
@@ -1234,7 +1145,7 @@ const ProjectCard = memo(forwardRef(({ index, project, clothespinTexture, curren
                         textAlign="center"
                         fillOpacity={0} // Start hidden
                     >
-                        {project.description || "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco."}
+                        {project.description}
                     </Text>
                 </group>
 
@@ -1245,6 +1156,7 @@ const ProjectCard = memo(forwardRef(({ index, project, clothespinTexture, curren
                     rotation={[Math.PI, 0, 0]}
                 >
                     <Text
+                        sdfGlyphSize={128}
                         ref={techTextRef}
                         position={[0, 0.15, 0.01]}
                         fontSize={0.08}
@@ -1257,19 +1169,13 @@ const ProjectCard = memo(forwardRef(({ index, project, clothespinTexture, curren
                         TECH STACK
                     </Text>
 
-                    {/* Kontener na loga układane poziomo */}
-                    <group position={[0, -0.05, 0.01]}>
-                        {project.techStack && project.techStack.map((logoPath, idx) => {
-                            // Rozstawienie kwadracików (4 sztuki wyśrodkowane)
-                            const spacing = 0.30;
-                            const startX = -((project.techStack.length - 1) * spacing) / 2;
-                            const xPos = startX + (idx * spacing);
-
-                            return (
-                                <TechStackLogo key={idx} path={logoPath} position={[xPos, 0, 0]} />
-                            );
-                        })}
-                    </group>
+                    {project.techStack.map((name, i) => (
+                        <Text key={name} position={[(i - 1.5) * 0.30, -0.05, 0.01]}
+                            font="/fonts/CabinSketch-Bold.ttf" fontSize={0.05}
+                            color="#1c1c1c" anchorX="center" anchorY="middle">
+                            {name}
+                        </Text>
+                    ))}
                 </group>
 
                 {/* 
@@ -1286,6 +1192,7 @@ const ProjectCard = memo(forwardRef(({ index, project, clothespinTexture, curren
                   font: opcjonalnie dajesz tu inną czcionkę z folderu /public/fonts/
                 */}
                 <Text
+                    sdfGlyphSize={128}
                     ref={textRef}
                     position={[0, 0.7, 0]} // Tylko dwa pierwsze parametry [X, Y] mają tutaj znaczenie
                     fontSize={0.20}
@@ -1346,21 +1253,6 @@ const RightSideHouses = ({ texture, baseWidth, baseHeight, cropAmount }) => {
                 transparent={true}
                 alphaTest={0.1}
                 side={THREE.DoubleSide}
-            />
-        </mesh>
-    );
-};
-
-// Sub-component for individual tech stack logos
-const TechStackLogo = ({ path, position }) => {
-    const texture = useTexture(path);
-
-    return (
-        <mesh position={position}>
-            <planeGeometry args={[0.17, 0.17]} />
-            <meshBasicMaterial color="#ffffff"
-                map={texture}
-                transparent={true}
             />
         </mesh>
     );

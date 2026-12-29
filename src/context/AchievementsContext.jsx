@@ -1,6 +1,5 @@
 import { createContext, useContext, useState, useEffect, useCallback, useRef } from "react";
 import {useAudio} from './AudioManager';
-import posthog from "posthog-js";
 import { update } from "three/examples/jsm/libs/tween.module.js";
 
 const AchievementsContext = createContext();
@@ -19,7 +18,7 @@ export const AchievementsProvider = ({children})=>{
     const completeRef = useRef([]);
     const[ completed , setCompleted] = useState(()=>{
         try{
-            const saved = localStorage.getItem('itom_achievements');
+            const saved = localStorage.getItem('chandan-kumar_achievements');
             if(saved){
                 const parsed = JSON.parse(saved);
                 const filtered = parsed.filter(id=>id!=='corridor_enter');
@@ -76,7 +75,7 @@ export const AchievementsProvider = ({children})=>{
 
     useEffect(()=>{
         const toSave = completed.filter(id=>id!=='corridor_enter');
-        localStorage.setItem('itom_achievements', JSON.stringify(toSave));
+        localStorage.setItem('chandan-kumar_achievements', JSON.stringify(toSave));
     },[completed]);
 
     const showTutorial = useCallback((id)=>{
@@ -95,17 +94,10 @@ export const AchievementsProvider = ({children})=>{
                 const updated = [...prev,id];
 
                 const toSave = updated.filter(item => item!== 'corridor_enter');
-                localStorage.setItem('itom_achievements' , JSON.stringify(toSave));
+                localStorage.setItem('chandan-kumar_achievements' , JSON.stringify(toSave));
                 return updated;
             });
 
-            const achievementData = ACHIEVEMENTS[id];
-            if(achievementData){
-                posthog.capture('achievement_unlocked', {
-                    achievement_id: id,
-                    achievement_title: achievementData.title, 
-                });
-            }
             playUnlockChiem();
 
             setActivePopup(prev=>{

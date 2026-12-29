@@ -1,129 +1,53 @@
-import { useEffect, useRef } from 'react';
+﻿import { useEffect, useRef } from 'react';
 import { useScene } from '../context/SceneContext';
+import { rooms } from '../config/profile';
 
-/**
- * useDocumentMeta — Dynamic Meta Tags & Virtual Routing (History API)
- * 
- * Updates the browser URL, page title, and meta description
- * whenever the user enters/exits a 3D room. Also handles the
- * browser back/forward buttons for seamless navigation.
- */
-
-const ROOM_META = {
-    null: {
-        path: '/',
-        title: 'ITom — Creative 3D Portfolio',
-        description: 'Interactive 3D developer portfolio by Tomasz "ITom" Szmajda. Explore WebGL experiments, React projects & GSAP animations in a hand-drawn gallery.',
-    },
-    about: {
-        path: '/about',
-        title: 'About Me — ITom Portfolio',
-        description: 'Learn about Tomasz "ITom" Szmajda — a creative frontend developer specializing in 3D web experiences, React, Three.js, and GSAP animations.',
-    },
-    gallery: {
-        path: '/gallery',
-        title: 'Gallery & Projects — ITom Portfolio',
-        description: 'Browse the interactive 3D gallery of web development projects by ITom. Each project is displayed as a hand-drawn card you can flip and explore.',
-    },
-    studio: {
-        path: '/studio',
-        title: 'The Studio — ITom Portfolio',
-        description: 'Explore ITom\'s content studio — YouTube videos, blog posts, and TikToks displayed on floating monitors in an immersive 3D space.',
-    },
-    contact: {
-        path: '/contact',
-        title: 'Contact — ITom Portfolio',
-        description: 'Get in touch with Tomasz "ITom" Szmajda. Find social media links and contact information in this interactive 3D contact room.',
-    },
-};
-
-// Map URL paths back to room IDs for deep linking
-const PATH_TO_ROOM = {
-    '/': null,
-    '/about': 'about',
-    '/gallery': 'gallery',
-    '/studio': 'studio',
-    '/contact': 'contact',
-};
-
-/**
- * Returns the room ID that the initial URL points to (for deep linking).
- * Call this once at app startup to determine if we need to auto-teleport.
- */
 export function getInitialRoomFromUrl() {
     const path = window.location.pathname.replace(/\/+$/, '') || '/';
-    return PATH_TO_ROOM[path] !== undefined ? PATH_TO_ROOM[path] : null;
+    return Object.keys(rooms).find(key => key !== 'null' && rooms[key].path === path) ?? null;
 }
 
 export function useDocumentMeta() {
-    const { currentRoom, teleportTo, hasEntered } = useScene();
-    const isHandlingPopState = useRef(false);
-    const lastPushedRoom = useRef(undefined); // Track what we last pushed to avoid duplicates
+    const { currentRoom, initialRoom, isTeleporting, teleportTo, requestExit, hasEntered } = useScene();
+    const pendingEntry = useRef(initialRoom);
+    const previous = useRef(undefined);
 
-    // Update document meta and URL when room changes
     useEffect(() => {
-        const roomKey = currentRoom === null ? 'null' : currentRoom;
-        const meta = ROOM_META[roomKey] || ROOM_META['null'];
-
-        // Update the page title
+        // Keep the requested URL while the entrance and room transition load.
+        if (isTeleporting) return;
+        if (currentRoom) pendingEntry.current = null;
+        const room = currentRoom ?? pendingEntry.current;
+        const meta = rooms[room] ?? rooms.null;
+        const url = new URL(meta.path, window.location.origin);
         document.title = meta.title;
-
-        // Update meta description
-        const descTag = document.querySelector('meta[name="description"]');
-        if (descTag) {
-            descTag.setAttribute('content', meta.description);
+        document.querySelector('link[rel="canonical"]').href = url.href;
+        document.querySelector('meta[property="og:url"]').content = url.href;
+        for (const tag of document.querySelectorAll('meta[property="og:title"],meta[name="twitter:title"]')) {
+            tag.content = meta.title;
+        }
+        for (const tag of document.querySelectorAll('meta[name="description"],meta[property="og:description"],meta[name="twitter:description"]')) {
+            tag.content = meta.description;
+        }
+        for (const tag of document.querySelectorAll('meta[property="og:image"],meta[name="twitter:image"]')) {
+            tag.content = new URL('/chandan-kumar.png', url).href;
         }
 
-        // Update OG meta tags
-        const ogTitle = document.querySelector('meta[property="og:title"]');
-        if (ogTitle) ogTitle.setAttribute('content', meta.title);
-
-        const ogDesc = document.querySelector('meta[property="og:description"]');
-        if (ogDesc) ogDesc.setAttribute('content', meta.description);
-
-        const ogUrl = document.querySelector('meta[property="og:url"]');
-        if (ogUrl) ogUrl.setAttribute('content', `https://itomdev.com${meta.path}`);
-
-        // Update canonical link to ensure virtual routes are correctly indexable as separate pages
-        const canonicalTag = document.querySelector('link[rel="canonical"]');
-        if (canonicalTag) {
-            canonicalTag.setAttribute('href', `https://itomdev.com${meta.path}`);
+        if (previous.current === undefined) {
+            window.history.replaceState({ room }, '', meta.path);
+        } else if (previous.current !== room && window.location.pathname !== meta.path) {
+            window.history.pushState({ room }, '', meta.path);
         }
+        previous.current = room;
+    }, [currentRoom, isTeleporting]);
 
-        // Push to browser history (only if not handling a popstate event and room actually changed)
-        if (!isHandlingPopState.current && lastPushedRoom.current !== currentRoom) {
-            // Use replaceState for the very first load, pushState for subsequent navigations
-            if (lastPushedRoom.current === undefined) {
-                window.history.replaceState({ room: currentRoom }, '', meta.path);
-            } else {
-                window.history.pushState({ room: currentRoom }, '', meta.path);
-            }
-            lastPushedRoom.current = currentRoom;
-        }
-
-        isHandlingPopState.current = false;
-    }, [currentRoom]);
-
-    // Handle browser back/forward buttons
     useEffect(() => {
-        const handlePopState = (event) => {
-            isHandlingPopState.current = true;
-            const targetRoom = event.state?.room ?? null;
-            lastPushedRoom.current = targetRoom;
-
-            if (targetRoom === null) {
-                // Going back to corridor — we don't teleport, just need to trigger exit
-                // The SceneContext requestExit will handle the animation
-                // For now, we update meta immediately
-                const meta = ROOM_META['null'];
-                document.title = meta.title;
-            } else if (hasEntered) {
-                // Teleport to the target room
-                teleportTo(targetRoom);
-            }
+        const handlePopState = () => {
+            if (!hasEntered) return;
+            const target = getInitialRoomFromUrl();
+            if (target) teleportTo(target);
+            else if (currentRoom) requestExit();
         };
-
         window.addEventListener('popstate', handlePopState);
         return () => window.removeEventListener('popstate', handlePopState);
-    }, [teleportTo, hasEntered]);
+    }, [currentRoom, teleportTo, hasEntered, requestExit]);
 }

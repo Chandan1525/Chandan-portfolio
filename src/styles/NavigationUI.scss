@@ -828,3 +828,35 @@
     .navigation-ui * { animation: none !important; transition: none !important; }
     .navigation-ui .achievement-popup { opacity: 1; transform: translateX(-50%); }
 }
+
+.profile-links {
+    position: absolute;
+    left: 50%;
+    bottom: max(1rem, env(safe-area-inset-bottom));
+    transform: translateX(-50%) rotate(-0.5deg);
+    width: max-content;
+    max-width: 94vw;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    padding: 0.2rem 0.65rem;
+    background: #faf9f5 url('/textures/paper-texture.webp') center / cover;
+    border: 1.5px solid #222;
+    box-shadow: 2px 3px 0 #2224;
+    pointer-events: auto;
+    a {
+        font: bold clamp(16px, 1.7vw, 22px) 'Cabin Sketch', sans-serif;
+        color: #222;
+        text-underline-offset: 4px;
+        padding: 0.6rem;
+    }
+    a:hover, a:focus-visible { color: #244aca; }
+}
+
+.navigation-ui:has(.profile-links) .achievement-popup {
+    top: max(76px, 10vh);
+    bottom: auto;
+    width: max-content;
+    max-width: 90vw;
+    text-align: center;
+}

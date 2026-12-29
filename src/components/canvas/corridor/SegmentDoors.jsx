@@ -1,19 +1,19 @@
 import { DoorBulb } from './CorridorLighting';
 import { useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { useTexture } from '@react-three/drei';
+import { useArtTexture } from '../useArtTexture';
 import { DoubleSide, MathUtils } from 'three';
 
 const textures = {
-    wall: '/textures/corridor/wall_texture.webp',
-    left: '/textures/corridor/doors/doorrleft.webp',
-    right: '/textures/corridor/doors/dorright.webp',
-    leftHandle: '/textures/corridor/doors/handle_left_sketch.webp',
-    rightHandle: '/textures/corridor/doors/handle_right_sketch.webp',
-    frame: '/textures/corridor/doors/frame_sketch.webp',
-    loop: '/textures/corridor/decorations/while_true_loop.webp',
-    idea: '/textures/corridor/decorations/idea_process.webp',
-    coffee: '/textures/corridor/decorations/coffee_debug.webp',
+    wall: '/textures/corridor/wall_texture.svg',
+    left: '/textures/corridor/doors/doorrleft.svg',
+    right: '/textures/corridor/doors/dorright.svg',
+    leftHandle: '/textures/corridor/doors/handle_left_sketch.svg',
+    rightHandle: '/textures/corridor/doors/handle_right_sketch.svg',
+    frame: '/textures/corridor/doors/frame_sketch.svg',
+    loop: '/textures/corridor/decorations/while_true_loop.svg',
+    idea: '/textures/corridor/decorations/idea_process.svg',
+    coffee: '/textures/corridor/decorations/coffee_debug.svg',
 };
 
 const leafWidth = 0.96;
@@ -29,7 +29,7 @@ function Panel({ map, size, position }) {
 }
 
 export default function SegmentDoors({ position, corridorHeight, corridorWidth }) {
-    const art = useTexture(textures);
+    const art = useArtTexture(textures);
     const left = useRef();
     const right = useRef();
     const sideWidth = corridorWidth / 2 - leafWidth;

@@ -12,7 +12,7 @@ import { useScene } from '../../context/SceneContext';
 
 // Positioning:
 // - Entrance doors at Z=22, with a clear path to the avatar
-// - ITOM/Avatar at Z≈5.5
+// - Chandan Kumar/Avatar at Z≈5.5
 // - Camera starts at Z=28, ends at Z=8 (in front of avatar)
 const ENTRANCE_DOORS_Z = 22;
 
@@ -22,7 +22,7 @@ const ENTRANCE_DOORS_Z = 22;
  * Flow:
  * 1. Preloader fades out -> user sees 3D entrance doors
  * 2. Click doors -> they open + camera flies through
- * 3. Behind doors: infinite corridor with ITOM
+ * 3. Behind doors: infinite corridor with Chandan Kumar
  */
 const Experience = ({ onSceneReady, performanceTier }) => {
     // Use SceneContext for room state

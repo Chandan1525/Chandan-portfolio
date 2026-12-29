@@ -1,11 +1,11 @@
 import { useRef, useMemo } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
-import { useTexture } from '@react-three/drei';
+import { useArtTexture } from '../useArtTexture';
 import * as THREE from 'three';
 
 const AVATAR_TEXTURE_PATHS = [
-    '/textures/corridor/avatar_chandan_corridor_body.webp',
-    '/textures/corridor/avatar_chandan_corridor_hand.webp',
+    '/textures/corridor/avatar_chandan_corridor_body.svg',
+    '/textures/corridor/avatar_chandan_corridor_hand.svg',
 ];
 
 const setTexturesSRGB = (textures) => {
@@ -35,7 +35,7 @@ const Avatar = ({ position = [10, -20, 30] }) => {
     const worldPosVec = useRef(new THREE.Vector3());
 
     // Load body and hand textures
-    const [bodyTexture, handTexture] = useTexture(AVATAR_TEXTURE_PATHS, setTexturesSRGB);
+    const [bodyTexture, handTexture] = useArtTexture(AVATAR_TEXTURE_PATHS, setTexturesSRGB);
 
     const layout = useMemo(() => {
         const baseHeight = 2.3;

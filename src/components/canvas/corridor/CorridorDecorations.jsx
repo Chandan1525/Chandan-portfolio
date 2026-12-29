@@ -1,5 +1,6 @@
 import { useMemo, useState, useRef, useEffect } from 'react';
-import { Html, useTexture, Text } from '@react-three/drei';
+import { Html, Text } from '@react-three/drei';
+import { useArtTexture } from '../useArtTexture';
 import * as THREE from 'three';
 import { useFrame, useThree } from '@react-three/fiber';
 import gsap from 'gsap';
@@ -37,9 +38,9 @@ const setTextureSRGB = (tex) => {
 };
 
 const PictureContent = ({ imagePath, imagePaintedPath, width, height, isPainted }) => {
-    const texture = useTexture(imagePath, setTextureSRGB);
+    const texture = useArtTexture(imagePath, setTextureSRGB);
     // Render nothing if no painted path, but we still call the hook unconditionally to respect hook rules
-    const paintedTexture = useTexture(imagePaintedPath || imagePath, setTextureSRGB);
+    const paintedTexture = useArtTexture(imagePaintedPath || imagePath, setTextureSRGB);
 
     const materialRef = useRef();
 
@@ -326,6 +327,7 @@ const InspectableFrame = ({ frame, wallX, frameTexture, framePaintedTexture, CAB
             {/* PODPIS */}
             {frame.signature && (
                 <Text
+                    sdfGlyphSize={128}
                     position={[
                         frame.signatureX !== undefined ? frame.signatureX : (frame.width / 2 - 0.1),
                         frame.signatureY !== undefined ? frame.signatureY : (-frame.height / 2 + 0.15),
@@ -353,20 +355,20 @@ const CorridorDecorations = ({ segmentLength, zOffset, corridorWidth = 4, corrid
     // =============================================
     // TEKSTURY DEKORACJI
     // =============================================
-    const frameTexture = useTexture('/textures/corridor/ramkanazdjecieduza.webp');
-    const framePaintedTexture = useTexture('/textures/corridor/ramkanazdjecieduza_painted.webp');
-    const standingFrameTexture = useTexture('/textures/corridor/ramkanazdjeciemala.webp');
-    const treeTexture = useTexture('/textures/corridor/drzewkowdoniczce.webp');
-    const grateTexture = useTexture('/textures/corridor/kratkawentylacyjna.webp');
-    const flowerTexture = useTexture('/textures/corridor/kwiatekwdoniczce.webp');
+    const frameTexture = useArtTexture('/textures/corridor/ramkanazdjecieduza.svg');
+    const framePaintedTexture = useArtTexture('/textures/corridor/ramkanazdjecieduza_painted.webp');
+    const standingFrameTexture = useArtTexture('/textures/corridor/ramkanazdjeciemala.svg');
+    const treeTexture = useArtTexture('/textures/corridor/drzewkowdoniczce.svg');
+    const grateTexture = useArtTexture('/textures/corridor/kratkawentylacyjna.svg');
+    const flowerTexture = useArtTexture('/textures/corridor/kwiatekwdoniczce.svg');
 
     // --- Ceiling Lights (punkty światła) ---
     // Tekstury lamp
-    const lampGrilleTexture = useTexture('/textures/corridor/kratanalampy.webp');
+    const lampGrilleTexture = useArtTexture('/textures/corridor/kratanalampy.svg');
     // lampGrilleTexture.wrapS = lampGrilleTexture.wrapT = THREE.RepeatWrapping; 
     // lampGrilleTexture.repeat.set(1, 1);
 
-    const lampSideTexture = useTexture('/textures/corridor/bokilampy.webp');
+    const lampSideTexture = useArtTexture('/textures/corridor/bokilampy.svg');
     lampSideTexture.wrapS = lampSideTexture.wrapT = THREE.RepeatWrapping;
     // Dopasowanie UV dla długiego boku
     lampSideTexture.repeat.set(1, 1);
@@ -405,7 +407,7 @@ const CorridorDecorations = ({ segmentLength, zOffset, corridorWidth = 4, corrid
             height: 2.5 / 1.785,     // Legacy ratio 3200x1792
             y: 0.3,                  // Wysokość na ścianie
             id: 'frame-1',
-            image: '/textures/corridor/chandan_canvas.webp',
+            image: '/textures/corridor/chandan_canvas.svg',
             imageWidth: 2.06,
             imageHeight: 0.995,
             offsetFromWall: 0.1, // Przesunięcie bliżej środka korytarza (0.1 unit)
@@ -417,7 +419,7 @@ const CorridorDecorations = ({ segmentLength, zOffset, corridorWidth = 4, corrid
             height: 2.5 / 1.785,
             y: 0.2,
             id: 'frame-2',
-            image: '/textures/corridor/frame2_programmer.webp',
+            image: '/textures/corridor/frame2_programmer.svg',
             imageWidth: 2.06,
             imageHeight: 0.995,
             offsetFromWall: 0.1
@@ -429,7 +431,7 @@ const CorridorDecorations = ({ segmentLength, zOffset, corridorWidth = 4, corrid
             height: 2.5 / 1.785,
             y: 0.25,
             id: 'frame-3',
-            image: '/textures/corridor/frame3_quote.webp',
+            image: '/textures/corridor/frame3_quote.svg',
             imageWidth: 2.06,
             imageHeight: 0.995,
             offsetFromWall: 0.1
@@ -452,12 +454,12 @@ const CorridorDecorations = ({ segmentLength, zOffset, corridorWidth = 4, corrid
     // =============================================
     // STOLIK (TABLE)
     // =============================================
-    const woodTexture = useTexture('/textures/corridor/texturadrewnadonozekbiurka.webp');
-    const tableTopTexture = useTexture('/textures/corridor/gorastolika.webp');
+    const woodTexture = useArtTexture('/textures/corridor/texturadrewnadonozekbiurka.svg');
+    const tableTopTexture = useArtTexture('/textures/corridor/gorastolika.svg');
 
     // Tekstury szafki
-    const cabinetFrontTexture = useTexture('/textures/corridor/szafkaprzod.webp');
-    const cabinetRestTexture = useTexture('/textures/corridor/szafkaprzodgora.webp');
+    const cabinetFrontTexture = useArtTexture('/textures/corridor/szafkaprzod.svg');
+    const cabinetRestTexture = useArtTexture('/textures/corridor/szafkaprzodgora.svg');
 
     // Klonujemy teksturę dla nóg, żeby ją obrócić (bo user mówi że jest poziomo a ma być pionowo)
     const legTexture = useMemo(() => {

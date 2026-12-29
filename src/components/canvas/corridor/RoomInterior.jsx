@@ -1,7 +1,7 @@
 import RoomLighting from './RoomLighting';
 import { useMemo, memo, Suspense, useEffect } from 'react';
 import { Text } from '@react-three/drei';
-import { useTexture } from '@react-three/drei';
+import { useArtTexture } from '../useArtTexture';
 import * as THREE from 'three';
 
 // Eagerly import room components - textures are preloaded during the preloader phase
@@ -21,8 +21,8 @@ const ROOM_CONFIG = {
 
 const SUBTITLES = {
     'THE GALLERY': 'Explore my creative projects',
-    'THE STUDIO': 'Watch behind the scenes',
-    'THE ABOUT': 'My development journey',
+    'THE STUDIO': 'Find my social profiles',
+    'THE ABOUT': 'About Chandan Kumar',
     "LET'S CONNECT": 'Get in touch with me'
 };
 
@@ -41,10 +41,10 @@ const RoomInterior = memo(({ lighting, label, showRoom, onReady, isExiting }) =>
     const roomZ = -corridorDepth - roomDepth / 2;
 
     // Load corridor textures
-    const floorTexSrc = useTexture('/textures/corridor/kawalekpodlogi.webp');
-    const wallTexSrc = useTexture('/textures/corridor/wall_texture.webp');
-    const ceilingTexSrc = useTexture('/textures/corridor/ceiling_texture.webp');
-    const bbTexSrc = useTexture('/textures/corridor/texturadoprogow.webp');
+    const floorTexSrc = useArtTexture('/textures/corridor/kawalekpodlogi.svg');
+    const wallTexSrc = useArtTexture('/textures/corridor/wall_texture.svg');
+    const ceilingTexSrc = useArtTexture('/textures/corridor/ceiling_texture.svg');
+    const bbTexSrc = useArtTexture('/textures/corridor/texturadoprogow.svg');
 
     // Memoize textured materials for mini-corridor
     const materials = useMemo(() => {

@@ -1,7 +1,6 @@
 import { useState, Suspense, useEffect, useCallback, useLayoutEffect, lazy } from "react";
 import { Canvas, useLoader } from '@react-three/fiber';
 import { Preload, useTexture, Text, PerformanceMonitor, usePerformanceMonitor } from '@react-three/drei';
-// import posthog from 'posthog-js';
 import './styles/main.scss';
 import Preloader from './components/dom/Preloader'
 import PaperTransaction from './components/dom/PaperTransaction'
@@ -14,8 +13,6 @@ import EntranceBrightnessUI from './components/ui/EntranceBrightnessUI';
 import GlobalOverlay from './components/ui/GlobalOverlay';
 import CorridorEdges from './components/dom/CorridorEdges';
 import {useDocumentMeta} from './hooks/useDocumentMeta';
-import posthog from "posthog-js";
-import { loadSanityData } from './hooks/useSanityData';
 
 
 
@@ -31,11 +28,6 @@ import {
   IMAGE_ASSETS,
   filterTexturesByDevice
 } from './config/texturePreloadList'
-
-// posthog.init(import.meta.env.VITE_POSTHOG_KEY,{
-//   api_host: import.meta.env.VITE_POSTHOG_HOST,
-//   person_profiles: 'identified_only',
-// });
 
 import { TextureLoader } from "three";
 // import { SceneProvider } from "./context/SceneContext";
@@ -89,7 +81,7 @@ const GlobalAudioEnabler = () => {
 
 function DocumentMetaBridge(){
   useDocumentMeta();
-  const {initialRoom, deeplinkHandled, hasEntered, teleportTo, markEntered} = useScene();
+  const {initialRoom, deeplinkHandled, hasEntered, teleportTo} = useScene();
 
   useEffect(()=>{
     if(initialRoom && hasEntered && !deeplinkHandled.current){
@@ -101,12 +93,30 @@ function DocumentMetaBridge(){
   return null;
 }
 
+// Supersample the corridor and gallery on desktop, keeping roughly a UHD
+// pixel budget on tall displays. Always retain the native display density.
+function scenePixelRatio() {
+  const { innerWidth, innerHeight, devicePixelRatio } = window;
+  if (isLowEnd || !innerWidth || !innerHeight) return devicePixelRatio;
+  const scale = Math.min(3840 / innerWidth, 2560 / innerHeight);
+  return Math.max(devicePixelRatio, scale);
+}
+
 function AppContent() {
-  const { hasEntered, isTeleporting } = useScene();
+  const { hasEntered, isTeleporting, currentRoom } = useScene();
   const[isLoaded, setIsLoaded] = useState(false);
   const[sceneReady, setSceneReady] = useState(false);
 
   const{ settings, downgradeTier, tier } = usePerformance();
+  const [sceneDpr, setSceneDpr] = useState(scenePixelRatio);
+  const detailedView = currentRoom === null || currentRoom === 'gallery';
+  useEffect(() => {
+    const resize = () => setSceneDpr(scenePixelRatio());
+    window.addEventListener('resize', resize);
+    return () => window.removeEventListener('resize', resize);
+  }, []);
+  const dpr = hasEntered && !detailedView ? settings.dpr
+    : hasEntered ? sceneDpr : [0, Infinity];
 
 
 
@@ -137,7 +147,7 @@ function AppContent() {
                 localClippingEnabled: true,
                 failIfMajorPerformanceCaveat: true
               }}
-              dpr={settings.dpr}
+              dpr={dpr}
               shadows={settings.shadows}
               >
                 <color attach = "background" args={['#fafafa']} />                 
@@ -183,9 +193,6 @@ import { AchievementsProvider } from './context/AchievementsContext';
 export default function App() {
 
   useEffect(() => {
-
-    loadSanityData();
-
     const filteredImages = filterTexturesByDevice(IMAGE_ASSETS, supportsHover);
 
     filteredImages.forEach(path => preloadBrowserImage(path));

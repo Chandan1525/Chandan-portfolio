@@ -5,7 +5,6 @@ import { useFrame, useThree } from '@react-three/fiber';
 import GalleryRoom from '../rooms/Gallery/GalleryRoom';
 import StudioRoom from '../rooms/Studio/StudioRoom';
 import { AboutRoom, ContactRoom } from './optionalRooms';
-import { isSanityDataLoaded } from '../../../hooks/useSanityData';
 
 /**
  * RoomWarmup Component
@@ -29,8 +28,6 @@ const RoomWarmup = ({ onWarmupComplete, isLowTier }) => {
     useFrame(() => {
         if (isDone || completeFired.current) return;
 
-        // Wait until Sanity data is loaded before starting warmup
-        if (!isSanityDataLoaded()) return;
 
         frameCount.current++;
 

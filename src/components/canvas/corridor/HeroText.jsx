@@ -13,9 +13,9 @@ let hasPlayedDrawAnimation = false;
 /**
  * HeroText Component - Hand-drawn Style with Sketch Fonts
  * 
- * WOW Effects for Awwwards SOTD:
- * - ITOM in Rubik Scribble font (splits into letters during scroll)
- * - Creative developer in Cabin Sketch font (also splits)
+ * Corridor effects
+ * - Chandan Kumar in Rubik Scribble font (splits into letters during scroll)
+ * - Full Stack Developer in Cabin Sketch font (also splits)
  * - Floating micro-animations
  * - Parallax split effect
  * - RESPONSIVE: scales down on mobile
@@ -101,7 +101,7 @@ const HeroText = ({ position = [0, 0.3, 0] }) => {
 
         splitAmount.current = THREE.MathUtils.lerp(splitAmount.current, targetSplit.current, 0.08);
 
-        // Apply split to each letter of ITOM
+        // Apply split to each letter of Chandan Kumar
         letterRefs.current.forEach((ref, i) => {
             if (ref) {
                 // Ensure opacity is 1
@@ -138,6 +138,7 @@ const HeroText = ({ position = [0, 0.3, 0] }) => {
             {/* CHANDAN Letters - Rubik Scribble font with fade-in animation */}
             {letters.map((letter, i) => (
                 <Text
+                    sdfGlyphSize={128}
                     key={`${letter.char}-${i}`}
                     ref={(el) => (letterRefs.current[i] = el)}
                     position={[letter.baseX, 0.2, 0]}
@@ -157,6 +158,7 @@ const HeroText = ({ position = [0, 0.3, 0] }) => {
             {/* Tagline words - Cabin Sketch font with fade-in animation */}
             {taglineWords.map((word, i) => (
                 <Text
+                    sdfGlyphSize={128}
                     key={`${word.text}-${i}`}
                     ref={(el) => (taglineRefs.current[i] = el)}
                     position={[word.baseX, -0.55, 0.3]}

@@ -1,3 +1,4 @@
+import { profile } from '../../config/profile';
 import { useEffect, useRef, useState } from 'react';
 import { useScene } from '../../context/SceneContext';
 import { useAudio } from '../../context/AudioManager';
@@ -108,6 +109,16 @@ export default function NavigationUI() {
     return (
         <div className="navigation-ui">
             <AchievementPopup />
+            {isInRoom && !isTeleporting && !hidden && !panel && !exitRequested &&
+                (currentRoom === 'about' || currentRoom === 'contact') && (
+                <nav className="profile-links" aria-label="Chandan Kumar">
+                    {currentRoom === 'contact' && <>
+                        <a href={'mailto:' + profile.email}>{profile.email}</a>
+                        <a href={'tel:' + profile.phone}>{profile.phone}</a>
+                    </>}
+                    <a href={profile.resume} target="_blank" rel="noopener noreferrer">View résumé ↗</a>
+                </nav>
+            )}
             {isInRoom && !isTeleporting && !hidden && (
                 <button className="nav-btn back-btn" onClick={requestExit}
                     disabled={exitRequested} inert={!!panel} aria-label="Back to corridor">

@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { Text } from '@react-three/drei';
 import * as THREE from 'three';
@@ -67,18 +67,35 @@ const particles = Array.from({ length: PARTICLE_COUNT }, (_, i) => {
 export default function FloatingCodeParticles({ towerRotationRef, fallOffsetRef }) {
     const group = useRef(null);
     const offset = useRef(0);
+    const eye = useMemo(() => new THREE.Vector3(), []);
+    const localEye = useMemo(() => new THREE.Vector3(), []);
     useFrame(({ camera }, delta) => {
         offset.current -= fallOffsetRef.current * delta;
-        group.current.rotation.y = towerRotationRef.current;
-        group.current.children.forEach((mesh, i) => {
+        const field = group.current;
+        // The studio's local z=0 is the far end of the doorway passage.
+        // Measure against the stationary room, not the rotating particle field.
+        camera.getWorldPosition(eye);
+        field.parent.worldToLocal(localEye.copy(eye));
+        const reveal = THREE.MathUtils.smoothstep(-localEye.z, 0, 0.8);
+        field.visible = reveal > 0;
+        if (!field.visible) return;
+
+        field.rotation.y = towerRotationRef.current;
+        const sin = Math.sin(field.rotation.y), cos = Math.cos(field.rotation.y);
+        field.children.forEach((mesh, i) => {
+            // Keep even the widest camera-facing glyph clear of the passage.
+            const depth = mesh.position.x * sin - mesh.position.z * cos;
+            mesh.visible = depth > 1;
+            if (!mesh.visible) return;
+            mesh.fillOpacity = BASE_OPACITY * reveal * THREE.MathUtils.smoothstep(depth, 1, 2);
             const y = particles[i].y + offset.current;
             mesh.position.y = LOOP_BOTTOM + THREE.MathUtils.euclideanModulo(y - LOOP_BOTTOM, LOOP_HEIGHT);
-            mesh.lookAt(camera.position);
+            mesh.lookAt(eye);
         });
     });
 
     return (
-        <group ref={group}>
+        <group ref={group} visible={false}>
             {particles.map(({ x, y, z, size, text }, i) => (
                 <Text key={i} position={[x, y, z]} fontSize={size} color="#333"
                     fillOpacity={BASE_OPACITY} material-depthWrite={false}>

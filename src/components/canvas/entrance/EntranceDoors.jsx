@@ -1,27 +1,29 @@
-// Independent R3F replacement. Place in src/components/canvas/entrance/.
-// Copy public/textures/{doors,entrance} from Itom-assets into your public folder.
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { useCursor, useTexture } from '@react-three/drei';
 import * as THREE from 'three';
+import SignSystem from './SignSystem';
 import '../shaders/RevealMaterial'; // Registers alpha-discard reveal shader
 
 const files = {};
-for (const name of ['bricks', 'stone-path', 'tree_sketch',
-  'mouse_hanging', 'cat_front_body', 'belka', 'sign', 'window_bg',
-  'window_sketch', 'wall_bulb', 'wall_bulb_lit',
-  'avatar_window_body', 'avatar_window_hand', 'pot_with_duck']) {
+for (const name of ['bricks', 'stone-path', 'tree_sketch', 'cat_front_body',
+  'belka', 'sign', 'window_sketch']) {
+  files[name] = '/textures/entrance/' + name + '.svg';
+}
+for (const name of ['mouse_hanging', 'window_bg', 'wall_bulb', 'wall_bulb_lit',
+  'avatar_window_body', 'avatar_window_hand']) {
   files[name] = '/textures/entrance/' + name + '.webp';
 }
+files.pot_with_duck = '/textures/entrance/pot_with_duck1.webp';
 for (const side of ['left', 'right']) {
   for (const part of ['door', 'handle']) {
     for (const style of ['sketch', 'painted']) {
       const name = part + '_' + side + '_' + style;
-      files[name] = '/textures/doors/' + name + '.webp';
+      files[name] = '/textures/doors/' + name + (style === 'sketch' ? '.svg' : '.webp');
     }
   }
 }
-files.frame = '/textures/doors/frame_sketch.webp';
+files.frame = '/textures/doors/frame_sketch.svg';
 
 const half = Math.PI / 2;
 const unit = x => THREE.MathUtils.clamp(x, 0, 1);
@@ -33,7 +35,7 @@ function Art({ map, at, w, h, rotation, materialRef, overlay = false }) {
     <mesh position={at} rotation={rotation} raycast={noHit}>
       <planeGeometry args={[w, h]} />
       <meshBasicMaterial ref={materialRef} map={map} toneMapped={false}
-        side={THREE.DoubleSide} alphaTest={0.015} transparent={overlay}
+        side={THREE.DoubleSide} alphaTest={overlay ? 0.015 : 0.45} transparent={overlay}
         depthWrite={!overlay} opacity={overlay ? 0 : 1} />
     </mesh>
   );
@@ -49,13 +51,15 @@ function BrickWall({ map, width, height, opening, top }) {
       [w, 0], [w, height], [-w, height], [-w, 0]]) wall.lineTo(x, y);
     return wall;
   }, [width, height, opening, top]);
+  const gl = useThree(state => state.gl);
   const tile = useMemo(() => {
     const copy = map.clone();
+    copy.anisotropy = Math.min(8, gl.capabilities.getMaxAnisotropy());
     copy.wrapS = copy.wrapT = THREE.RepeatWrapping;
     copy.repeat.set(4 / height, 5.5 / height);
     copy.needsUpdate = true;
     return copy;
-  }, [map, height]);
+  }, [map, height, gl]);
   useEffect(() => () => tile.dispose(), [tile]);
   return (
     <mesh raycast={noHit}>
@@ -71,35 +75,50 @@ function WatchingCat({ map, h }) {
   const pupils = useRef(null);
   const center = useMemo(() => new THREE.Vector3(), []);
 
-  useFrame(({ camera, pointer, size }, dt) => {
+  const target = useRef(null);
+  useEffect(() => {
+    function follow(event) {
+      if (event.isPrimary) target.current = { x: event.clientX, y: event.clientY };
+    }
+    window.addEventListener('pointerdown', follow, { passive: true });
+    window.addEventListener('pointermove', follow, { passive: true });
+    return () => {
+      window.removeEventListener('pointerdown', follow);
+      window.removeEventListener('pointermove', follow);
+    };
+  }, []);
+
+  useFrame(({ camera, size }, dt) => {
+    if (!target.current) return;
     eyes.current.getWorldPosition(center).project(camera);
-    const dx = (pointer.x - center.x) * size.width / 2;
-    const dy = (pointer.y - center.y) * size.height / 2;
-    const distance = Math.max(45, Math.hypot(dx, dy));
+    const dx = target.current.x - size.left - (center.x + 1) * size.width / 2;
+    const dy = size.top + (1 - center.y) * size.height / 2 - target.current.y;
+    // Constrain the shared gaze to the smaller socket, including the pupil radius.
+    const distance = Math.max(32, Math.hypot(dx, dy));
     const gaze = pupils.current.position;
-    gaze.x = THREE.MathUtils.damp(gaze.x, 7 * dx / distance, 16, dt);
-    gaze.y = THREE.MathUtils.damp(gaze.y, 4 * dy / distance, 16, dt);
+    gaze.x = THREE.MathUtils.damp(gaze.x, 3.6 * dx / distance, 14, dt);
+    gaze.y = THREE.MathUtils.damp(gaze.y, 2.5 * dy / distance, 14, dt);
   });
 
   return (
     <group position={[-0.625*h, 0.205*h, 0.21*h]} scale={0.6*h / 1024}>
       <Art map={map} w={1024} h={1024} />
-      <group ref={eyes} position={[-11, 192, -1]}>
-        {[-42, 42].map(x => (
+      <group ref={eyes} position={[-11.625, 192.125, -0.25]}>
+        {[-41.125, 41.125].map(x => (
           <mesh key={x} position={[x, 0, -2]} raycast={noHit}>
             <circleGeometry args={[21, 32]} />
             <meshBasicMaterial color="#fff" toneMapped={false} />
           </mesh>
         ))}
         <group ref={pupils}>
-          {[-42, 42].map(x => (
-            <group key={x} position={[x, 0, 0]}>
+          {[-41.125, 41.125].map(x => (
+            <group key={x} position={[x, Math.sign(x) * 0.375, 0]}>
               <mesh raycast={noHit}>
-                <circleGeometry args={[10, 32]} />
-                <meshBasicMaterial color="#141414" toneMapped={false} />
+                <circleGeometry args={[6.75, 32]} />
+                <meshBasicMaterial color="#000000" toneMapped={false} />
               </mesh>
-              <mesh position={[-3, 3, 0.5]} raycast={noHit}>
-                <circleGeometry args={[2.5, 12]} />
+              <mesh position={[-2.6, 2.6, 0.125]} raycast={noHit}>
+                <circleGeometry args={[2.2, 20]} />
                 <meshBasicMaterial color="white" toneMapped={false} />
               </mesh>
             </group>
@@ -174,15 +193,19 @@ export default function EntranceDoors({
   position = [0, 0, 22], onComplete, corridorHeight = 8, corridorWidth = 15,
 }) {
   const maps = useTexture(files);
-  useEffect(() => {
+  const { gl, invalidate, camera, size } = useThree();
+  useLayoutEffect(() => {
+    const anisotropy = Math.min(8, gl.capabilities.getMaxAnisotropy());
     for (const texture of Object.values(maps)) {
-      if (texture.colorSpace !== THREE.SRGBColorSpace) {
+      if (texture.colorSpace !== THREE.SRGBColorSpace || texture.anisotropy !== anisotropy) {
+        texture.anisotropy = anisotropy;
+        texture.magFilter = THREE.LinearFilter;
+        texture.minFilter = THREE.LinearMipmapLinearFilter;
         texture.colorSpace = THREE.SRGBColorSpace;
         texture.needsUpdate = true;
       }
     }
-  }, [maps]);
-  const { gl, invalidate, camera, size } = useThree();
+  }, [gl, maps]);
   const [hover, setHover] = useState(false);
   const [peek, setPeek] = useState(false);
   const [finished, setFinished] = useState(false);
@@ -292,8 +315,7 @@ export default function EntranceDoors({
           w={0.95*h} h={3.2*h} />
         <Art map={maps.frame} at={[0, h * 0.517, h * 0.037]}
           w={h * 718 / 848} h={h * 877 / 848} />
-        {art('belka', 0, 1.67, 0.025, 1.18, 0.18)}
-        {art('sign', 0, 1.335, 0.045, 0.92, 0.46)}
+        <SignSystem beam={maps.belka} board={maps.sign} h={h} />
         <Tree maps={maps} h={h} />
         <WatchingCat map={maps.cat_front_body} h={h} />
         <group position={[1.06*h, 0.71*h, 0.015*h]}

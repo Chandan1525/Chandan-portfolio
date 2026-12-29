@@ -1,9 +1,10 @@
+import { studioProfiles } from '../Studio/contentData';
 import { useRef, useState, useEffect } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { Text, PositionalAudio } from '@react-three/drei';
 import * as THREE from 'three';
 import gsap from 'gsap';
-import MessagePaper from './MessagePaper';
+import { profile } from '../../../../config/profile';
 import SocialBarrel from './SocialBarrel';
 import { useScene } from '../../../../context/SceneContext';
 import { NIGHT_LIGHT_THRESHOLD } from '../../corridor/paperLighting';
@@ -14,7 +15,7 @@ import { useAudio } from '../../../../context/AudioManager';
 // ============================================
 // ============================================
 // 🌊 CONTACT ROOM v2 - MESSAGE IN A BOTTLE
-// Immersive experience: write message, roll into bottle, throw
+// Social profiles and email
 // ============================================
 import { useTexture } from '@react-three/drei';
 import { usePaintMaterial } from '../Gallery/usePaintMaterial';
@@ -195,7 +196,6 @@ const ContactRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
 
     // Phase state
     const [currentPhase, setCurrentPhase] = useState(PHASE.ENTERING);
-    const [showSelection, setShowSelection] = useState(true);
 
     const hasAnimatedDown = useRef(false);
     // Latch exit state to prevent glitch
@@ -225,7 +225,6 @@ const ContactRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
             targetRotY.current = 0;
             targetRotZ.current = 0;
             setCurrentPhase(PHASE.ENTERING);
-            setShowSelection(true); // Reset selection menu
         }
     }, [isTeleporting]);
 
@@ -244,48 +243,19 @@ const ContactRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
                 setCurrentPhase(PHASE.ENTERING);
                 targetRotX.current = 0;
                 targetRotZ.current = 0;
-                setShowSelection(true);
             }
         }
     }, [hasSignaledReady.current, showRoom, camera]);
 
+    const openProfile = id => {
+        const { url } = studioProfiles.find(item => item.id === id);
+        unlockAchievement('contact_choose');
+        window.open(url, '_blank', 'noopener,noreferrer');
+    };
+
     const handleMailSelect = () => {
-        // Awaryjne przekierowanie mailto:
-        window.location.href = 'mailto:chandan9a15@gmail.com';
-
-        /* 
-        setShowSelection(false);
-
-        // Trigger the look down sequence
-        hasAnimatedDown.current = true;
-        hasExitTriggered.current = false;
-
-        // Capture landing rotation (usually 0,0,0)
-        targetRotX.current = camera.rotation.x;
-        targetRotY.current = camera.rotation.y;
-        targetRotZ.current = camera.rotation.z;
-
-        // Start sequence directly
-        setCurrentPhase(PHASE.LOOKING_DOWN);
-
-        // 1. SET X (Looking down)
-        targetRotX.current = CAMERA_SETTINGS.lookDownAngle;
-
-        // 2. SET Y (Turning)
-        if (CAMERA_SETTINGS.forceCenterY !== null) {
-            targetRotY.current = CAMERA_SETTINGS.forceCenterY;
-        }
-
-        // 3. SET Z (Tilt)
-        if (CAMERA_SETTINGS.forceStraightZ !== null) {
-            targetRotZ.current = CAMERA_SETTINGS.forceStraightZ;
-        }
-
-        // Phase transition
-        setTimeout(() => {
-            setCurrentPhase(PHASE.WRITING);
-        }, 1500);
-        */
+        unlockAchievement('contact_choose');
+        window.location.href = 'mailto:' + profile.email;
     };
 
     // Frame Loop
@@ -303,7 +273,7 @@ const ContactRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
             if (frameCount.current >= FRAMES_TO_WAIT) {
                 hasSignaledReady.current = true;
                 onReady?.();
-                if (!isWarmup) setTimeout(() => showTutorial('contact_submit'), 2000);
+                if (!isWarmup) setTimeout(() => showTutorial('contact_choose'), 2000);
             }
         }
 
@@ -411,7 +381,7 @@ const ContactRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
                 rotation={[0, 0.2, 0]}
                 texturePath="/textures/contact/beczka.webp"
                 label="LINKEDIN"
-                onClick={() => window.open('https://www.linkedin.com/in/chandankumar34/', '_blank')}
+                onClick={() => openProfile('linkedin')}
                 paintOnBeforeCompile={onBeforeCompile}
                 paintUniforms={uniformsData}
             />
@@ -421,7 +391,7 @@ const ContactRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
                 rotation={[0, 0.3, 0]}
                 texturePath="/textures/contact/beczka.webp"
                 label="GITHUB"
-                onClick={() => window.open('https://github.com/Chandan1525', '_blank')}
+                onClick={() => openProfile('github')}
                 paintOnBeforeCompile={onBeforeCompile}
                 paintUniforms={uniformsData}
             />
@@ -431,7 +401,7 @@ const ContactRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
                 rotation={[0, -0.2, 0]}
                 texturePath="/textures/contact/beczka.webp"
                 label="X"
-                onClick={() => window.open('https://x.com/chandan_1525?s=11', '_blank')}
+                onClick={() => openProfile('x')}
                 paintOnBeforeCompile={onBeforeCompile}
                 paintUniforms={uniformsData}
             />
@@ -441,16 +411,16 @@ const ContactRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
                 rotation={[0, -0.3, 0]}
                 texturePath="/textures/contact/beczka.webp"
                 label="INSTAGRAM"
-                onClick={() => window.open('https://www.instagram.com/og__.chandan._', '_blank')}
+                onClick={() => openProfile('instagram')}
                 paintOnBeforeCompile={onBeforeCompile}
                 paintUniforms={uniformsData}
             />
-            {/* MAIL (Triggers animation) */}
+            {/* EMAIL */}
             <SocialBarrel
                 position={isMobile ? [0, -0.7, -6] : [0, -0.7, -7]}
                 rotation={[0, 0, 0]}
                 texturePath="/textures/contact/beczka.webp"
-                label="MESSAGE"
+                label="EMAIL"
                 onClick={handleMailSelect}
                 paintOnBeforeCompile={onBeforeCompile}
                 paintUniforms={uniformsData}
@@ -507,21 +477,6 @@ const ContactRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
                     onBeforeCompile={onBeforeCompile}
                 />
             </mesh>
-
-            {/* 📜 INTERACTIVE MESSAGE PAPER */}
-            {/* Only show when not selecting or when diving in? 
-                Actually we want it there but enabled only after selection
-            */}
-            <group visible={!showSelection}>
-                <MessagePaper
-                    position={[0, 0.07, 2]}
-                    onSend={(data) => {
-                        // console.log('📬 Contact form submitted:', data);
-                        unlockAchievement('contact_submit');
-                    }}
-                />
-            </group>
-
 
         </group>
     );

@@ -1,13 +1,13 @@
 import { useRef, useState, useEffect } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { useTexture } from '@react-three/drei';
+import { useArtTexture } from '../useArtTexture';
 import * as THREE from 'three';
 import { usePerformance } from '../../../context/PerformanceContext';
 
 /**
  * Doodles Component - Hand-drawn Sketch Elements
  * 
- * WOW Effects for Awwwards SOTD:
+ * Corridor effects
  * - Sketchy paper elements (paper ball, airplane, pencil, coffee)
  * - Floating animations with physics-like feel
  * - Consistent hand-drawn aesthetic
@@ -19,11 +19,11 @@ const Doodles = () => {
     const isLowTier = tier === 'LOW';
 
     // Load all sketch textures
-    const textures = useTexture({
-        paperBall: '/textures/corridor/decorations/paper_ball.webp',
-        paperAirplane: '/textures/corridor/decorations/paper_airplane.webp',
-        pencil: '/textures/corridor/decorations/pencil.webp',
-        coffeeCup: '/textures/corridor/decorations/coffee_cup.webp',
+    const textures = useArtTexture({
+        paperBall: '/textures/corridor/decorations/paper_ball.svg',
+        paperAirplane: '/textures/corridor/decorations/paper_airplane.svg',
+        pencil: '/textures/corridor/decorations/pencil.svg',
+        coffeeCup: '/textures/corridor/decorations/coffee_cup.svg',
     });
 
     // Set color space for all textures
@@ -43,7 +43,7 @@ const Doodles = () => {
                 floatAmount={0.04}
             />
 
-            {/* Paper Ball - BIGGER, lower left near creative developer */}
+            {/* Paper Ball - BIGGER, lower left near Full Stack Developer */}
             <SketchElement
                 texture={textures.paperBall}
                 position={[-0.9, -0.7, 0.4]}
@@ -63,7 +63,7 @@ const Doodles = () => {
                 floatAmount={0.03}
             />
 
-            {/* Pencil - BIGGER, under creative developer */}
+            {/* Pencil - BIGGER, under Full Stack Developer */}
             <SketchElement
                 texture={textures.pencil}
                 position={[0.7, -0.8, 0.5]}

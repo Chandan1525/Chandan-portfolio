@@ -29,14 +29,17 @@ function serveStaticStartPage() {
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [serveStaticStartPage(), react(), viteCompression(), generateSeoHtml()],
-  server: {
-    proxy: {
-      '/sanity-cdn': {
-        target: 'https://cdn.sanity.io',
-        changeOrigin: true,
-        rewrite: (path) => path.replace(/^\/sanity-cdn/, '')
-      }
+  optimizeDeps: {
+    rolldownOptions: {
+      plugins: [{
+        name: 'omit-react-devtools-invite',
+        transform(code, id) {
+          if (!id.endsWith('react-dom-client.development.js')) return;
+          // Omit only the startup invitation in Vite's development bundle.
+          return code.replace(/console\.info\(\s*(?="%cDownload the React DevTools )/, 'void (');
+        }
+      }]
     }
-  }
+  },
+  plugins: [serveStaticStartPage(), react(), viteCompression(), generateSeoHtml()]
 })
