@@ -1,3 +1,4 @@
+import { DoorBulb } from './CorridorLighting';
 import { useRef, useState, useCallback, useEffect, useMemo } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { Text, useTexture, PositionalAudio } from '@react-three/drei';
@@ -72,6 +73,7 @@ const DoorSection = ({
     icon,
     onEnter,
     autoCloseDelay = 3000,
+    lighting,
     enterDistance = 8, // Default fly-through distance
     setCameraOverride, // Function to take control of camera from hook
     segmentIndex
@@ -1049,6 +1051,7 @@ const DoorSection = ({
                 })()}
 
                 {/* Door and frame - centered on wall */}
+                <DoorBulb position={[wallOffsetX, 0.89, 0.05]} />
                 <group position={[wallOffsetX, -0.4, 0]}>
                     {/* === TEXTURED SIGN === */}
                     <group position={[0, doorHeight / 2 + 0.45, 0.08]}>
@@ -1158,6 +1161,7 @@ const DoorSection = ({
                     {/* === DOOR INTERIOR CORRIDOR + ROOM === */}
                     {/* Always render, but pass showRoom prop for lazy loading giant room */}
                     <RoomInterior
+                        lighting={lighting}
                         label={label}
                         showRoom={shouldRenderRoom}
                         onReady={handleRoomReady}

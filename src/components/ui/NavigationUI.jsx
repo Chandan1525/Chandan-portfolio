@@ -11,13 +11,13 @@ const rooms = [
     { id: 'studio', label: 'Studio', x: 57, y: 55 },
 ];
 
-function VolumeSlider({ label, value, onChange }) {
+function SettingsSlider({ label, ariaLabel = label, value, onChange }) {
     const percent = Math.round(value * 100) + '%';
     return (
         <label className="slider-group">
             <span className="slider-label"><span>{label}</span><span>{percent}</span></span>
             <input className="paper-slider" type="range" min="0" max="1" step="0.01"
-                aria-label={label + ' volume'} aria-valuetext={percent}
+                aria-label={ariaLabel} aria-valuetext={percent}
                 value={value} onChange={event => onChange(event.target.valueAsNumber)} />
         </label>
     );
@@ -58,8 +58,9 @@ function RoomMap({ current, navigate }) {
 }
 
 export default function NavigationUI() {
-    const { currentRoom, isInRoom, requestExit, exitRequested, teleportTo, isTeleporting } = useScene();
+    const { lightIntensity, setLightIntensity, currentRoom, isInRoom, requestExit, exitRequested, teleportTo, isTeleporting } = useScene();
     const { isMuted, toggleMute, globalVolume, setGlobalVolume } = useAudio();
+    const [intensity, setIntensity] = useState(() => lightIntensity.current);
     const [panel, setPanel] = useState(null);
     const [hidden, setHidden] = useState(false);
     const trigger = useRef(null);
@@ -119,8 +120,8 @@ export default function NavigationUI() {
                 <button className="nav-btn hamburger-btn" onClick={e => open(e, 'map')} aria-label="Map" aria-expanded={map}>
                     <span className="hamburger-icon"><span /><span /><span /></span>
                 </button>
-                <button className="nav-btn" onClick={e => open(e, 'audio')} aria-label="Audio settings"
-                    title="Audio settings" aria-expanded={panel === 'audio'}>
+                <button className="nav-btn" onClick={e => open(e, 'audio')} aria-label="Settings"
+                    title="Settings" aria-expanded={panel === 'audio'}>
                     <svg viewBox="0 0 24 24">
                         <path d="M3 6h5m4 0h9M3 12h11m4 0h3M3 18h3m4 0h11" />
                         <circle cx="10" cy="6" r="2" /><circle cx="16" cy="12" r="2" /><circle cx="8" cy="18" r="2" />
@@ -137,7 +138,7 @@ export default function NavigationUI() {
             {panel && <>
                 <div className="menu-overlay" onClick={close} />
                 <section className={map ? 'map-panel open' : 'audio-panel open'}
-                    role="dialog" aria-modal="true" aria-label={map ? 'Map' : 'Audio settings'}
+                    role="dialog" aria-modal="true" aria-label={map ? 'Map' : 'Settings'}
                     onKeyDown={event => {
                         if (event.key !== 'Tab') return;
                         const controls = event.currentTarget.querySelectorAll('button:not([tabindex="-1"]), input');
@@ -149,14 +150,18 @@ export default function NavigationUI() {
                     }}>
                     <div className={map ? 'map-content-clipped' : 'audio-card'}>
                         <div className={map ? 'map-header' : 'audio-header'}>
-                            <h3>{map ? 'MAP' : 'AUDIO SETTINGS'}</h3>
+                            <h3>{map ? 'MAP' : 'SETTINGS'}</h3>
                             <button ref={closeButton} className="close-btn" onClick={close} aria-label="Close">
                                 <svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12" /></svg>
                             </button>
                         </div>
                         {map ? <RoomMap current={currentRoom} navigate={navigate} /> : (
                             <div className="audio-sliders-container">
-                                <VolumeSlider label="SFX" value={globalVolume} onChange={setGlobalVolume} />
+                                <SettingsSlider label="SFX" ariaLabel="SFX volume" value={globalVolume} onChange={setGlobalVolume} />
+                                <SettingsSlider label="Light Intensity" value={intensity} onChange={value => {
+                                    setLightIntensity(value);
+                                    setIntensity(value);
+                                }} />
                             </div>
                         )}
                     </div>

@@ -1,4 +1,4 @@
-import { useRef, useState, useEffect, useCallback } from 'react';
+import { useRef, useState, useEffect } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { Text, PositionalAudio } from '@react-three/drei';
 import * as THREE from 'three';
@@ -93,7 +93,8 @@ const PHASE = {
 
 const ContactRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
     const { camera } = useThree();
-    const { isTeleporting } = useScene();
+    const { isTeleporting, lightIntensity } = useScene();
+    const lighthouse = useRef();
     const { showTutorial, unlockAchievement, hidePopup } = useAchievements();
     const { globalVolume, isMuted } = useAudio();
     const effectiveVolume = isMuted ? 0 : AUDIO_SETTINGS.volume * globalVolume;
@@ -288,6 +289,11 @@ const ContactRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
 
     // Frame Loop
     useFrame((state, delta) => {
+        // The original lighthouse is off-screen in portrait. Keep the lamp in
+        // frame in low light, restoring the original position in daylight.
+        const originalX = LATARNIA_SETTINGS.position[0];
+        const lampX = lightIntensity.current <= 0.25 ? Math.max(originalX, -7.5 * camera.aspect) : originalX;
+        lighthouse.current.position.x = THREE.MathUtils.damp(lighthouse.current.position.x, lampX, 8, delta);
         // Update room origin for paint shader
         updateRoomOrigin(groupRef);
 
@@ -468,9 +474,13 @@ const ContactRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
 
             {/* 🗼 LATARNIA (LIGHTHOUSE) */}
             <mesh
+                ref={lighthouse}
                 position={LATARNIA_SETTINGS.position}
                 rotation={LATARNIA_SETTINGS.rotation}
             >
+                <object3D name="lighthouse-lamp" position={[
+                    LATARNIA_SETTINGS.scale[0] * 0.005, LATARNIA_SETTINGS.scale[1] * 0.36, 0.01
+                ]} />
                 <planeGeometry args={LATARNIA_SETTINGS.scale} />
                 <meshBasicMaterial color="#e0e0e0"
                     map={latarniaTexture}

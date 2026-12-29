@@ -1,3 +1,4 @@
+import { LitSegment } from './CorridorLighting';
 import { useMemo, memo } from 'react';
 import { Text } from '@react-three/drei';
 
@@ -35,6 +36,7 @@ const WALL_ANGLE = Math.atan2(WALL_X_OUTER - WALL_X_INNER, DOOR_Z_SPAN);
 
 
 const CorridorSegment = ({
+    lighting,
     segmentIndex = 0,
     onDoorEnter,
     hideSegmentDoors = false, // Hide only SegmentDoors while keeping content preloaded
@@ -111,7 +113,7 @@ const CorridorSegment = ({
     }, [segmentIndex]);
 
     return (
-        <group position={[0, 0, 0]}>
+        <LitSegment lighting={lighting}>
             {/* === CORRIDOR WALLS === */}
             {/* Pass door positions so walls can generate gaps/angles correctly */}
             {CorridorWalls && <CorridorWalls
@@ -148,6 +150,7 @@ const CorridorSegment = ({
             {/* Hidden during entrance animation for segment -1 */}
             {!hideSegmentDoors && doors.map((door) => (
                 <DoorSection
+                    lighting={lighting}
                     key={door.id}
                     position={[
                         door.x,
@@ -166,9 +169,6 @@ const CorridorSegment = ({
                 />
             ))}
 
-            {/* === LIGHTING === */}
-            {/* pointLight removed for optimization as it didn't affect visuals significantly */}
-
             {CorridorDecorations && <CorridorDecorations
                 segmentLength={SEGMENT_LENGTH}
                 zOffset={zOffset}
@@ -186,7 +186,7 @@ const CorridorSegment = ({
                     corridorHeight={3.5}
                 />
             )}
-        </group>
+        </LitSegment>
     );
 };
 

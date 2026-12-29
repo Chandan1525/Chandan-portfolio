@@ -488,7 +488,7 @@ const CorridorDecorations = ({ segmentLength, zOffset, corridorWidth = 4, corrid
                 lampSideTexture.wrapS = lampSideTexture.wrapT = THREE.ClampToEdgeWrapping; // Boki też clamp, żeby nie było pasków
 
                 return (
-                    <group key={`light-${i}`} position={[0, ceilingY, light.z]}>
+                    <group name="ceiling-lamp" key={`light-${i}`} position={[0, ceilingY, light.z]}>
                         {/* Obudowa lampy - podłużny prostokąt 3D */}
                         {/* GŁÓWNA BRYŁA */}
                         <mesh position={[0, -0.03, 0]}>
@@ -529,7 +529,7 @@ const CorridorDecorations = ({ segmentLength, zOffset, corridorWidth = 4, corrid
                         >
                             <planeGeometry args={[1.9, 0.4]} />
                             <meshBasicMaterial
-                                color="#ffffff"
+                                color="#bdbdbd"
                                 toneMapped={false}
                                 side={THREE.DoubleSide}
                             />

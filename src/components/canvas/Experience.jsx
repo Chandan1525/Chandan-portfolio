@@ -1,5 +1,6 @@
 import { useCallback } from 'react';
-import { useThree } from '@react-three/fiber';
+import { LitSegment } from './corridor/CorridorLighting';
+import { useCorridorLighting } from './corridor/useCorridorLighting';
 
 import InfiniteCorridorManager from './corridor/InfiniteCorridorManager';
 import EntranceDoors from './entrance/EntranceDoors';
@@ -27,7 +28,7 @@ const Experience = ({ onSceneReady, performanceTier }) => {
     // Use SceneContext for room state
     const { hasEntered, markEntered, enterRoom, isTeleporting, isInRoom } = useScene();
 
-    const { camera } = useThree();
+    const lighting = useCorridorLighting();
 
     // Camera control - both scroll and parallax only work after entering
     // Disable during teleporting to prevent scroll interference
@@ -79,21 +80,20 @@ const Experience = ({ onSceneReady, performanceTier }) => {
             /> */}
             {/* <directionalLight position={[-5, 8, -10]} intensity={0.4} color="#ffffff" /> */}
 
-            {/* === EMPTY CORRIDOR (provides context during entrance) === */}
+            {/* Keep the facade and approach on the same dimmer during entry. */}
             {!hasEntered && (
-                <EmptyCorridor camera={camera} />
-            )}
-
-            {/* === ENTRANCE DOORS (visible until entered) === */}
-            {!hasEntered && (
-                <EntranceDoors
-                    position={[0, 0, ENTRANCE_DOORS_Z]}
-                    onComplete={handleEntranceComplete}
-                />
+                <LitSegment lighting={lighting}>
+                    <EmptyCorridor />
+                    <EntranceDoors
+                        position={[0, 0, ENTRANCE_DOORS_Z]}
+                        onComplete={handleEntranceComplete}
+                    />
+                </LitSegment>
             )}
 
             {/* === INFINITE CORRIDOR (segment -1 SegmentDoors hidden during entrance) === */}
             <InfiniteCorridorManager
+                lighting={lighting}
                 onDoorEnter={handleDoorEnter}
                 hideDoorsForSegments={hasEntered ? [] : [-1]} // Hide segment -1's doors until entered
                 clipSegmentNeg1={!hasEntered} // Clip segment -1 visualization until entered

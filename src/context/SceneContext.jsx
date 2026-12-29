@@ -12,6 +12,8 @@ export const useScene = ()=>{
 };
 
 export const SceneProvider = ({children}) => {
+    const lightIntensity = useRef(1);
+    const setLightIntensity = useCallback(value => { lightIntensity.current = value; }, []);
     const initialRoom = useRef(getInitialRoomFromUrl());
     const deeplinkHandled = useRef(false);
 
@@ -117,6 +119,8 @@ export const SceneProvider = ({children}) => {
     },[]);
 
     const value = useMemo(()=>({
+        lightIntensity,
+        setLightIntensity,
         currentRoom,
         hasEntered,
         exitRequested,
@@ -145,6 +149,7 @@ export const SceneProvider = ({children}) => {
         finishPaperOpen,
         cancelTeleport,
     }),[
+        setLightIntensity,
         currentRoom,
         hasEntered,
         exitRequested,

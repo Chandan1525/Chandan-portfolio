@@ -1,3 +1,4 @@
+import RoomLighting from './RoomLighting';
 import { useMemo, memo, Suspense, useEffect } from 'react';
 import { Text } from '@react-three/drei';
 import { useTexture } from '@react-three/drei';
@@ -34,7 +35,7 @@ const NATURAL_TILE_W = (1582 / 94) * 0.15;
  * Memoized room geometry to prevent re-renders and improve performance.
  * Contains corridor + giant room at the end.
  */
-const RoomInterior = memo(({ label, showRoom, onReady, isExiting }) => {
+const RoomInterior = memo(({ lighting, label, showRoom, onReady, isExiting }) => {
     const { corridorWidth, corridorHeight, corridorDepth, roomWidth, roomHeight, roomDepth } = ROOM_CONFIG;
     const halfDepth = corridorDepth / 2;
     const roomZ = -corridorDepth - roomDepth / 2;
@@ -187,36 +188,45 @@ const RoomInterior = memo(({ label, showRoom, onReady, isExiting }) => {
                 material={materials.threshold}
             />
 
-            {/* === ROOM CONTENT === */}
+            {/* Only the room beyond the threshold has its own lighting.
+                The passage above shares the corridor's light and door bulb. */}
             {showRoom && (
-                <group>
+                <group name="room-interior">
                     {isGallery ? (
                         // === NEW GALLERY ROOM ===
                         // Positioned at the end of the corridor
                         <group position={[0, -0.5, -corridorDepth]}>
                             <Suspense fallback={null}>
-                                <GalleryRoom showRoom={showRoom} onReady={onReady} isExiting={isExiting} />
+                                <RoomLighting lighting={lighting} room="gallery">
+                                    <GalleryRoom showRoom={showRoom} onReady={onReady} isExiting={isExiting} />
+                                </RoomLighting>
                             </Suspense>
                         </group>
                     ) : label === 'THE STUDIO' ? (
                         // === NEW STUDIO ROOM ===
                         <group position={[0, -0.5, -corridorDepth]}>
                             <Suspense fallback={null}>
-                                <StudioRoom showRoom={showRoom} onReady={onReady} isExiting={isExiting} />
+                                <RoomLighting lighting={lighting} room="studio">
+                                    <StudioRoom showRoom={showRoom} onReady={onReady} isExiting={isExiting} />
+                                </RoomLighting>
                             </Suspense>
                         </group>
                     ) : AboutRoom && label === 'THE ABOUT' ? (
                         // === NEW ABOUT ROOM ===
                         <group position={[0, -0.5, -corridorDepth]}>
                             <Suspense fallback={null}>
-                                <AboutRoom showRoom={showRoom} onReady={onReady} isExiting={isExiting} />
+                                <RoomLighting lighting={lighting} room="about">
+                                    <AboutRoom showRoom={showRoom} onReady={onReady} isExiting={isExiting} />
+                                </RoomLighting>
                             </Suspense>
                         </group>
                     ) : ContactRoom && label === "LET'S CONNECT" ? (
                         // === NEW CONTACT ROOM ===
                         <group position={[0, -0.5, -corridorDepth]}>
                             <Suspense fallback={null}>
-                                <ContactRoom showRoom={showRoom} onReady={onReady} isExiting={isExiting} />
+                                <RoomLighting lighting={lighting} room="contact">
+                                    <ContactRoom showRoom={showRoom} onReady={onReady} isExiting={isExiting} />
+                                </RoomLighting>
                             </Suspense>
                         </group>
                     ) : (

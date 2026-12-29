@@ -49,6 +49,7 @@ const SegmentVisibilityWrapper = ({ children, segmentIndex }) => {
  * (used during entrance to avoid duplicate doors while keeping content preloaded)
  */
 const InfiniteCorridorManager = ({
+    lighting,
     onDoorEnter,
     hideDoorsForSegments = [], // Segments that should hide their SegmentDoors
     clipSegmentNeg1 = false, // Whether to clip segment -1 at EntranceDoors
@@ -90,6 +91,7 @@ const InfiniteCorridorManager = ({
             {activeSegments.map((segmentIndex) => (
                 <SegmentVisibilityWrapper key={`seg-wrap-${segmentIndex}`} segmentIndex={segmentIndex}>
                     <CorridorSegment
+                        lighting={lighting}
                         key={`segment-${segmentIndex}`}
                         segmentIndex={segmentIndex}
                         onDoorEnter={onDoorEnter}
