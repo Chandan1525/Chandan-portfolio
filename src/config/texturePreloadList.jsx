@@ -21,6 +21,8 @@ export const ENTRANCE_TEXTURES = [
     '/textures/entrance/bricks.svg',
     '/textures/entrance/stone-path.svg',
     '/textures/entrance/floor_paper.webp',
+    '/textures/entrance/ground_floor_4k.webp',
+    '/textures/entrance/ground_shadow.svg',
     '/textures/entrance/belka.svg',
     '/textures/entrance/sign.svg',
     // Characters/Objects

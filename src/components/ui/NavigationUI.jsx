@@ -110,12 +110,8 @@ export default function NavigationUI() {
         <div className="navigation-ui">
             <AchievementPopup />
             {isInRoom && !isTeleporting && !hidden && !panel && !exitRequested &&
-                (currentRoom === 'about' || currentRoom === 'contact') && (
+                currentRoom === 'about' && (
                 <nav className="profile-links" aria-label="Chandan Kumar">
-                    {currentRoom === 'contact' && <>
-                        <a href={'mailto:' + profile.email}>{profile.email}</a>
-                        <a href={'tel:' + profile.phone}>{profile.phone}</a>
-                    </>}
                     <a href={profile.resume} target="_blank" rel="noopener noreferrer">View résumé ↗</a>
                 </nav>
             )}

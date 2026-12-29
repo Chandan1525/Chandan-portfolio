@@ -7,11 +7,11 @@ import '../shaders/RevealMaterial'; // Registers alpha-discard reveal shader
 
 const files = {};
 for (const name of ['bricks', 'stone-path', 'tree_sketch', 'cat_front_body',
-  'belka', 'sign', 'window_sketch']) {
+  'belka', 'sign', 'window_sketch', 'ground_shadow']) {
   files[name] = '/textures/entrance/' + name + '.svg';
 }
 for (const name of ['mouse_hanging', 'window_bg', 'wall_bulb', 'wall_bulb_lit',
-  'avatar_window_body', 'avatar_window_hand']) {
+  'avatar_window_body', 'avatar_window_hand', 'ground_floor_4k']) {
   files[name] = '/textures/entrance/' + name + '.webp';
 }
 files.pot_with_duck = '/textures/entrance/pot_with_duck1.webp';
@@ -158,6 +158,51 @@ function Tree({ maps, h }) {
         </mesh>
         <Art map={mouse} at={[0, -0.478, 0.002]} w={0.24} h={0.33} />
       </group>
+    </group>
+  );
+}
+
+// 4K textured earth ground with subtle micro grass sprigs and contact shadows.
+function EntranceGround({ maps, h, span }) {
+  const gl = useThree(state => state.gl);
+  const depth = 4.2 * h;
+
+  const groundTile = useMemo(() => {
+    const copy = maps.ground_floor_4k.clone();
+    copy.anisotropy = Math.min(16, gl.capabilities.getMaxAnisotropy());
+    copy.wrapS = copy.wrapT = THREE.RepeatWrapping;
+    copy.magFilter = THREE.LinearFilter;
+    copy.minFilter = THREE.LinearMipmapLinearFilter;
+    copy.generateMipmaps = true;
+    copy.colorSpace = THREE.SRGBColorSpace;
+    const tileWorld = 1.65 * h;
+    copy.repeat.set(span / tileWorld, depth / tileWorld);
+    copy.needsUpdate = true;
+    return copy;
+  }, [maps.ground_floor_4k, gl, span, depth, h]);
+
+  useEffect(() => () => groundTile.dispose(), [groundTile]);
+
+  return (
+    <group>
+      {/* Seamless 4K earth, pebbles, and delicate micro grass ground */}
+      <mesh position={[0, 0.002 * h, depth / 2]} rotation={[-half, 0, 0]} raycast={noHit}>
+        <planeGeometry args={[span, depth]} />
+        <meshBasicMaterial map={groundTile} toneMapped={false} side={THREE.DoubleSide} />
+      </mesh>
+
+      {/* Soft contact shadows under tree trunk, cat, and planter box */}
+      {[
+        { pos: [-1.21 * h, 0.004 * h, 0.53 * h], size: [0.95 * h, 0.42 * h] },
+        { pos: [-0.625 * h, 0.004 * h, 0.21 * h], size: [0.38 * h, 0.20 * h] },
+        { pos: [1.06 * h, 0.004 * h, 0.14 * h], size: [1.28 * h, 0.30 * h] },
+      ].map((shadow, idx) => (
+        <mesh key={idx} position={shadow.pos} rotation={[-half, 0, 0]} raycast={noHit}>
+          <planeGeometry args={shadow.size} />
+          <meshBasicMaterial map={maps.ground_shadow} transparent depthWrite={false}
+            opacity={0.78} toneMapped={false} side={THREE.DoubleSide} />
+        </mesh>
+      ))}
     </group>
   );
 }
@@ -311,6 +356,7 @@ export default function EntranceDoors({
       <group ref={root} position={[0, floor, 0]}>
         <BrickWall map={maps.bricks} width={span} height={Math.max(corridorHeight, h*3)}
           opening={2*w} top={h} />
+        <EntranceGround maps={maps} h={h} span={span} />
         <Art map={maps['stone-path']} at={[0, 0.006*h, 1.6*h]} rotation={[-half,0,0]}
           w={0.95*h} h={3.2*h} />
         <Art map={maps.frame} at={[0, h * 0.517, h * 0.037]}
