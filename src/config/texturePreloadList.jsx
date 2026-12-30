@@ -101,16 +101,14 @@ export const CORRIDOR_TEXTURES = [
 
 // Standard HTML Image assets (preloaded via new Image() in App.jsx)
 export const IMAGE_ASSETS = [
-    '/images/avatar-thinking.webp',
-    '/images/avatar-hero.webp',
     '/images/ink-splash.webp',
-    '/images/map.webp',
-    '/images/map_about_painted.webp',
-    '/images/map_contact_painted.webp',
-    '/images/map_gallery_painted.webp',
-    '/images/map_studio_painted.webp',
-    '/images/pin.webp',
-    '/images/pin-slot.webp',
+    '/images/map.svg',
+    '/images/map_about_painted.svg',
+    '/images/map_contact_painted.svg',
+    '/images/map_gallery_painted.svg',
+    '/images/map_studio_painted.svg',
+    '/images/pin.svg',
+    '/images/pin-slot.svg',
 ];
 
 // Additional textures from App.jsx and avatar
@@ -132,7 +130,6 @@ export const GALLERY_TEXTURES_BASE = [
     '/textures/gallery/miastotlo.svg',
     '/textures/gallery/bird_gray.svg',
     '/textures/gallery/klamerka.svg',
-    '/textures/gallery/openliveproject.webp',
 ];
 
 export const GALLERY_TEXTURES = [
@@ -146,59 +143,59 @@ export const GALLERY_TEXTURES = [
 
 // Contact Room textures (loaded via useTexture / drei)
 export const CONTACT_TEXTURES = [
-    '/textures/contact/faletopdown.webp',
-    '/textures/contact/molo.webp',
-    '/textures/contact/latarnia.webp',
+    '/textures/contact/faletopdown.svg',
+    '/textures/contact/molo.svg',
+    '/textures/contact/latarnia.svg',
     '/textures/contact/statek.webp',
-    '/textures/contact/beczka.webp',
+    '/textures/contact/beczka.svg',
     '/textures/contact/beczka_painted.webp',
 ];
 
 // About Room textures (loaded via useLoader(TextureLoader))
 export const ABOUT_TEXTURES = [
     // Clouds
-    '/textures/clouds/1131c3eb-dfae-423f-924b-ff39d8ccd6dc.webp',
-    '/textures/clouds/254b8ec8-d6f7-4275-956f-7bab65b2ce2d.webp',
-    '/textures/clouds/2cc88dd1-483c-466d-b07e-f8308c61ccbe.webp',
-    '/textures/clouds/5606fcc0-3252-447d-a58a-7bcbac73229a.webp',
-    '/textures/clouds/7882dc72-3d01-41fb-ac0e-d07b0184ebc1.webp',
-    '/textures/clouds/9b2ca72f-7bd0-473b-ba6e-dd9e0eb79d35.webp',
-    '/textures/clouds/c83293c6-d90c-4a32-8d9d-5ac9af7e2296.webp',
-    '/textures/clouds/f6e358bc-d27c-41dd-95f4-6787a835c41e.webp',
+    '/textures/clouds/1131c3eb-dfae-423f-924b-ff39d8ccd6dc.svg',
+    '/textures/clouds/254b8ec8-d6f7-4275-956f-7bab65b2ce2d.svg',
+    '/textures/clouds/2cc88dd1-483c-466d-b07e-f8308c61ccbe.svg',
+    '/textures/clouds/5606fcc0-3252-447d-a58a-7bcbac73229a.svg',
+    '/textures/clouds/7882dc72-3d01-41fb-ac0e-d07b0184ebc1.svg',
+    '/textures/clouds/9b2ca72f-7bd0-473b-ba6e-dd9e0eb79d35.svg',
+    '/textures/clouds/c83293c6-d90c-4a32-8d9d-5ac9af7e2296.svg',
+    '/textures/clouds/f6e358bc-d27c-41dd-95f4-6787a835c41e.svg',
 ];
 
 // Studio Room textures (loaded via useLoader(TextureLoader))
 export const STUDIO_TEXTURES = [
     // Monitor
-    '/textures/studio/monitor_front.webp',
+    '/textures/studio/monitor_front.svg',
     '/textures/studio/monitor_front_painted.webp',
-    '/textures/studio/monitor_back.webp',
+    '/textures/studio/monitor_back.svg',
     '/textures/studio/monitor_back_painted.webp',
-    '/textures/studio/monitor_top.webp',
+    '/textures/studio/monitor_top.svg',
     '/textures/studio/monitor_top_painted.webp',
-    '/textures/studio/monitor_bottom.webp',
+    '/textures/studio/monitor_bottom.svg',
     '/textures/studio/monitor_bottom_painted.webp',
-    '/textures/studio/monitor_left.webp',
+    '/textures/studio/monitor_left.svg',
     '/textures/studio/monitor_left_painted.webp',
-    '/textures/studio/monitor_right.webp',
+    '/textures/studio/monitor_right.svg',
     '/textures/studio/monitor_right_painted.webp',
     // TV
-    '/textures/studio/tv_front.webp',
+    '/textures/studio/tv_front.svg',
     '/textures/studio/tv_front_painted.webp',
-    '/textures/studio/tv_back.webp',
+    '/textures/studio/tv_back.svg',
     '/textures/studio/tv_back_painted.webp',
-    '/textures/studio/tv_top.webp',
+    '/textures/studio/tv_top.svg',
     '/textures/studio/tv_top_painted.webp',
-    '/textures/studio/tv_bottom.webp',
+    '/textures/studio/tv_bottom.svg',
     '/textures/studio/tv_bottom_painted.webp',
-    '/textures/studio/tv_side.webp',
+    '/textures/studio/tv_side.svg',
     '/textures/studio/tv_side_painted.webp',
     // Phone
-    '/textures/studio/phone_front.webp',
+    '/textures/studio/phone_front.svg',
     '/textures/studio/phone_front_painted.webp',
-    '/textures/studio/phone_back.webp',
+    '/textures/studio/phone_back.svg',
     '/textures/studio/phone_back_painted.webp',
-    '/textures/studio/phone_side.webp',
+    '/textures/studio/phone_side.svg',
     '/textures/studio/phone_side_painted.webp',
     '/textures/studio/chandan-portrait.svg',
 ];
@@ -214,7 +211,6 @@ export const PRELOAD_ALL = [
     ...UI_TEXTURES,
     ...GALLERY_TEXTURES,
     ...CONTACT_TEXTURES,
-    ...IMAGE_ASSETS,
 ];
 
 

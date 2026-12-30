@@ -1,5 +1,5 @@
 import '../../styles/GlobalOverlay.scss';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import gsap from 'gsap';
 import { useScene } from '../../context/SceneContext';
@@ -103,6 +103,8 @@ export default function GlobalOverlay() {
 }
 
 function OverlayCard({ content, onClose }) {
+    const previewDialog = useRef(null);
+    const [fullImage, setFullImage] = useState(null);
     const backdropRef = useRef(null);
     const panelRef = useRef(null);
     const closeRef = useRef(null);
@@ -238,15 +240,35 @@ function OverlayCard({ content, onClose }) {
                             const name = asText(certificate?.label) || asText(certificate?.title) || asText(certificate?.name) ||
                                 `Certificate ${index + 1}`;
                             const href = safeUrl(asText(certificate?.link) ||
-                                asText(certificate?.url)) || src;
+                                asText(certificate?.url));
                             const body = <>{src && <img src={src} alt={name} loading="lazy" />}
                                 <span>{name}</span>
                                 {certificate.date && <small>{asText(certificate.date)}</small>}</>;
+                            if (src) return (
+                                <button key={index} type="button" className="go-cert" onClick={() => {
+                                    setFullImage({ src, name, href });
+                                    previewDialog.current.showModal();
+                                }}>{body}</button>
+                            );
                             return href ? <a key={index} className="go-cert" href={href}
                                 target="_blank" rel="noopener noreferrer">{body}</a>
                                 : <div key={index} className="go-cert">{body}</div>;
                         })}
                     </div>
+                )}
+
+                {isGrid && (
+                    <dialog ref={previewDialog} className="award-preview" aria-label="Award preview"
+                        onKeyDown={event => event.stopPropagation()}
+                        onClose={() => setFullImage(null)}
+                        onClick={event => {
+                            if (event.target === event.currentTarget) event.currentTarget.close();
+                        }}>
+                        <button type="button" aria-label="Close preview"
+                            onClick={() => previewDialog.current.close()}>×</button>
+                        {fullImage && <img src={fullImage.src} alt={fullImage.name} />}
+                        {fullImage?.href && <a href={fullImage.href} target="_blank" rel="noopener noreferrer">View original ↗</a>}
+                    </dialog>
                 )}
 
                 {stack.length > 0 && <ul className="go-tech" aria-label="Technologies">

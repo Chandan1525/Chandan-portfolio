@@ -1,6 +1,6 @@
 import { useTexture } from '@react-three/drei';
-import { useThree } from '@react-three/fiber';
-import { LinearFilter, LinearMipmapLinearFilter } from 'three';
+import { useThree, useLoader } from '@react-three/fiber';
+import { TextureLoader, LinearFilter, LinearMipmapLinearFilter } from 'three';
 
 // Rasterize large vectors once at a smaller size on memory-constrained
 // devices. Draw from the SVG itself so the browser samples its paths directly.
@@ -22,7 +22,15 @@ function fitToDevice(map, maxSize) {
 // Configure the source before the floor, wall and panorama components clone it.
 // The texture cache is shared between the warmup and all corridor segments.
 export function useArtTexture(paths, onLoad) {
-  const textures = useTexture(paths, onLoad);
+  return useFilteredMaps(useTexture(paths, onLoad));
+}
+
+// Keep the same Three loader cache used during room warmup.
+export function useRoomTexture(paths) {
+  return useFilteredMaps(useLoader(TextureLoader, paths));
+}
+
+function useFilteredMaps(textures) {
   const anisotropy = useThree(state => Math.min(8, state.gl.capabilities.getMaxAnisotropy()));
   const compact = navigator.deviceMemory <= 4 || window.matchMedia('(pointer: coarse)').matches;
   const maps = textures.isTexture ? [textures] : Object.values(textures);

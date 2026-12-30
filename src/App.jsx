@@ -47,7 +47,7 @@ const isLowEnd = isMobileDevice || isWeakCPU || isLowRAM || isSmallScreen;
 const supportsHover = typeof window !== 'undefined' && window.matchMedia('(hover: hover)').matches; 
 
 if(isLowEnd){
-  const CORE_TEXTURE = [...ENTRANCE_TEXTURES, ...CORRIDOR_TEXTURES, ...UI_TEXTURES, ...IMAGE_ASSETS];
+  const CORE_TEXTURE = [...ENTRANCE_TEXTURES, ...CORRIDOR_TEXTURES, ...UI_TEXTURES];
   const filteredCore = filterTexturesByDevice(CORE_TEXTURE,supportsHover);
   const filteredAbout = filterTexturesByDevice(ABOUT_TEXTURES,supportsHover); 
 
@@ -93,30 +93,28 @@ function DocumentMetaBridge(){
   return null;
 }
 
-// Supersample the corridor and gallery on desktop, keeping roughly a UHD
+// Supersample the corridor and all four rooms, keeping roughly a UHD
 // pixel budget on tall displays. Always retain the native display density.
 function scenePixelRatio() {
   const { innerWidth, innerHeight, devicePixelRatio } = window;
   if (isLowEnd || !innerWidth || !innerHeight) return devicePixelRatio;
-  const scale = Math.min(3840 / innerWidth, 2560 / innerHeight);
+  const scale = Math.min(3840 / Math.max(innerWidth, innerHeight), 2560 / Math.min(innerWidth, innerHeight));
   return Math.max(devicePixelRatio, scale);
 }
 
 function AppContent() {
-  const { hasEntered, isTeleporting, currentRoom } = useScene();
+  const { hasEntered, isTeleporting } = useScene();
   const[isLoaded, setIsLoaded] = useState(false);
   const[sceneReady, setSceneReady] = useState(false);
 
   const{ settings, downgradeTier, tier } = usePerformance();
   const [sceneDpr, setSceneDpr] = useState(scenePixelRatio);
-  const detailedView = currentRoom === null || currentRoom === 'gallery';
   useEffect(() => {
     const resize = () => setSceneDpr(scenePixelRatio());
     window.addEventListener('resize', resize);
     return () => window.removeEventListener('resize', resize);
   }, []);
-  const dpr = hasEntered && !detailedView ? settings.dpr
-    : hasEntered ? sceneDpr : [0, Infinity];
+  const dpr = hasEntered ? sceneDpr : [0, Infinity];
 
 
 

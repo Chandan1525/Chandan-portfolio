@@ -1,6 +1,7 @@
+import { useArtTexture } from '../../useArtTexture';
 import { useRef, useState, useEffect } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { useTexture, Text } from '@react-three/drei';
+import { Text } from '@react-three/drei';
 import * as THREE from 'three';
 import gsap from 'gsap';
 import '../../shaders/RevealMaterial';
@@ -18,11 +19,11 @@ const SocialBarrel = ({ position, rotation = [0, 0, 0], texturePath, label, onCl
     // Load texture based on prop. 
     // Note: If you change the texture on the fly, this might suspend. 
     // Ideally textures are preloaded or consistent.
-    const texture = useTexture(texturePath);
+    const texture = useArtTexture(texturePath);
     // Determine the painted texture path from the base texture path
     const isTouch = isTouchDevice();
-    const paintedTexturePath = isTouch ? texturePath : texturePath.replace('.png', '_painted.png').replace('.webp', '_painted.webp');
-    const texturePainted = useTexture(paintedTexturePath);
+    const paintedTexturePath = isTouch ? texturePath : texturePath.replace('.svg', '_painted.webp');
+    const texturePainted = useArtTexture(paintedTexturePath);
     const textRef = useRef();
 
     const [hovered, setHovered] = useState(false);

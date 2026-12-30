@@ -1,11 +1,11 @@
+import { useRoomTexture } from '../../useArtTexture';
 import { useRef, useState, useEffect, useMemo, useCallback, memo } from 'react';
-import { useFrame, useThree, useLoader } from '@react-three/fiber';
+import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import gsap from 'gsap';
 import { studioProfiles } from './contentData';
 import { useScene } from '../../../../context/SceneContext';
 import { useAchievements } from '../../../../context/AchievementsContext';
-import { TextureLoader } from 'three';
 import FloatingCodeParticles from './FloatingCodeParticles';
 import { PositionalAudio, Text } from '@react-three/drei';
 import { useAudio } from '../../../../context/AudioManager';
@@ -553,7 +553,7 @@ const StudioRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
 // Uses proven two-box approach: painted box behind + sketch box with revealMaterial in front
 // ===========================================
 function StudioPortrait({ item, paintOnBeforeCompile }) {
-    const portrait = useLoader(TextureLoader, item.portrait);
+    const portrait = useRoomTexture(item.portrait);
     const aspect = portrait.image.width / portrait.image.height;
     // Fit in physical screen units: the same phone artwork also appears on a wide monitor.
     const height = Math.min(item.height * (item.device === 'phone' ? 0.64 : 0.72), item.width * 0.86 / aspect);
@@ -587,9 +587,9 @@ const MonitorBlock = memo(({ item, meshRef, isSelected, onMonitorClick, disabled
 
     // Determine the URL for the front texture (custom or default)
     const frontTextureUrl = item.frontTexture || (
-        isMonitor ? '/textures/studio/monitor_front.webp' :
-            isTvMonitor ? '/textures/studio/tv_front.webp' :
-                '/textures/studio/phone_front.webp'
+        isMonitor ? '/textures/studio/monitor_front.svg' :
+            isTvMonitor ? '/textures/studio/tv_front.svg' :
+                '/textures/studio/phone_front.svg'
     );
 
     // Dynamic Dummy texture for touch devices 
@@ -604,36 +604,36 @@ const MonitorBlock = memo(({ item, meshRef, isSelected, onMonitorClick, disabled
     ));
 
     // Load dynamic front texture
-    const frontTex = useLoader(TextureLoader, frontTextureUrl);
-    const frontPaintedTex = useLoader(TextureLoader, paintedFrontTextureUrl);
+    const frontTex = useRoomTexture(frontTextureUrl);
+    const frontPaintedTex = useRoomTexture(paintedFrontTextureUrl);
 
     // Load Monitor textures - shell + painted
-    const monitorBack = useLoader(TextureLoader, '/textures/studio/monitor_back.webp');
-    const monitorTop = useLoader(TextureLoader, '/textures/studio/monitor_top.webp');
-    const monitorBottom = useLoader(TextureLoader, '/textures/studio/monitor_bottom.webp');
-    const monitorLeft = useLoader(TextureLoader, '/textures/studio/monitor_left.webp');
-    const monitorRight = useLoader(TextureLoader, '/textures/studio/monitor_right.webp');
-    const monitorBackPainted = useLoader(TextureLoader, isTouch ? dummyTex : '/textures/studio/monitor_back_painted.webp');
-    const monitorTopPainted = useLoader(TextureLoader, isTouch ? dummyTex : '/textures/studio/monitor_top_painted.webp');
-    const monitorBottomPainted = useLoader(TextureLoader, isTouch ? dummyTex : '/textures/studio/monitor_bottom_painted.webp');
-    const monitorLeftPainted = useLoader(TextureLoader, isTouch ? dummyTex : '/textures/studio/monitor_left_painted.webp');
-    const monitorRightPainted = useLoader(TextureLoader, isTouch ? dummyTex : '/textures/studio/monitor_right_painted.webp');
+    const monitorBack = useRoomTexture('/textures/studio/monitor_back.svg');
+    const monitorTop = useRoomTexture('/textures/studio/monitor_top.svg');
+    const monitorBottom = useRoomTexture('/textures/studio/monitor_bottom.svg');
+    const monitorLeft = useRoomTexture('/textures/studio/monitor_left.svg');
+    const monitorRight = useRoomTexture('/textures/studio/monitor_right.svg');
+    const monitorBackPainted = useRoomTexture(isTouch ? dummyTex : '/textures/studio/monitor_back_painted.webp');
+    const monitorTopPainted = useRoomTexture(isTouch ? dummyTex : '/textures/studio/monitor_top_painted.webp');
+    const monitorBottomPainted = useRoomTexture(isTouch ? dummyTex : '/textures/studio/monitor_bottom_painted.webp');
+    const monitorLeftPainted = useRoomTexture(isTouch ? dummyTex : '/textures/studio/monitor_left_painted.webp');
+    const monitorRightPainted = useRoomTexture(isTouch ? dummyTex : '/textures/studio/monitor_right_painted.webp');
 
     // Load TV textures - shell + painted
-    const tvBack = useLoader(TextureLoader, '/textures/studio/tv_back.webp');
-    const tvTop = useLoader(TextureLoader, '/textures/studio/tv_top.webp');
-    const tvBottom = useLoader(TextureLoader, '/textures/studio/tv_bottom.webp');
-    const tvSide = useLoader(TextureLoader, '/textures/studio/tv_side.webp');
-    const tvBackPainted = useLoader(TextureLoader, isTouch ? dummyTex : '/textures/studio/tv_back_painted.webp');
-    const tvTopPainted = useLoader(TextureLoader, isTouch ? dummyTex : '/textures/studio/tv_top_painted.webp');
-    const tvBottomPainted = useLoader(TextureLoader, isTouch ? dummyTex : '/textures/studio/tv_bottom_painted.webp');
-    const tvSidePainted = useLoader(TextureLoader, isTouch ? dummyTex : '/textures/studio/tv_side_painted.webp');
+    const tvBack = useRoomTexture('/textures/studio/tv_back.svg');
+    const tvTop = useRoomTexture('/textures/studio/tv_top.svg');
+    const tvBottom = useRoomTexture('/textures/studio/tv_bottom.svg');
+    const tvSide = useRoomTexture('/textures/studio/tv_side.svg');
+    const tvBackPainted = useRoomTexture(isTouch ? dummyTex : '/textures/studio/tv_back_painted.webp');
+    const tvTopPainted = useRoomTexture(isTouch ? dummyTex : '/textures/studio/tv_top_painted.webp');
+    const tvBottomPainted = useRoomTexture(isTouch ? dummyTex : '/textures/studio/tv_bottom_painted.webp');
+    const tvSidePainted = useRoomTexture(isTouch ? dummyTex : '/textures/studio/tv_side_painted.webp');
 
     // Load Phone textures - shell + painted
-    const phoneBack = useLoader(TextureLoader, '/textures/studio/phone_back.webp');
-    const phoneSide = useLoader(TextureLoader, '/textures/studio/phone_side.webp');
-    const phoneBackPainted = useLoader(TextureLoader, isTouch ? dummyTex : '/textures/studio/phone_back_painted.webp');
-    const phoneSidePainted = useLoader(TextureLoader, isTouch ? dummyTex : '/textures/studio/phone_side_painted.webp');
+    const phoneBack = useRoomTexture('/textures/studio/phone_back.svg');
+    const phoneSide = useRoomTexture('/textures/studio/phone_side.svg');
+    const phoneBackPainted = useRoomTexture(isTouch ? dummyTex : '/textures/studio/phone_back_painted.webp');
+    const phoneSidePainted = useRoomTexture(isTouch ? dummyTex : '/textures/studio/phone_side_painted.webp');
 
     // Build texture config for current device type
     // Each entry: { sketch, painted } — if painted is null, that face won't have reveal

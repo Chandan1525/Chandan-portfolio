@@ -30,11 +30,11 @@ function RoomMap({ current, navigate }) {
     const pin = rooms.find(room => room.id === selected) || { x: 50.5, y: 97 };
     return (
         <div className="map-container" onPointerLeave={() => setHover(null)}>
-            <img src="/images/map.webp" alt="" className="map-image" />
+            <img src="/images/map.svg" alt="" className="map-image" />
             {rooms.map(({ id, label, x, y }) => (
                 <div key={id} onPointerEnter={() => setHover(id)} onPointerLeave={() => setHover(null)}
                     onFocus={() => setHover(id)} onBlur={() => setHover(null)}>
-                    <img src={'/images/map_' + id + '_painted.webp'} alt=""
+                    <img src={'/images/map_' + id + '_painted.svg'} alt=""
                         className={'painted-map-layer paint-' + id + (selected === id ? ' revealed' : '')} />
                     <button className={'map-hover-zone zone-' + id} onClick={() => navigate(id)}
                         aria-label={'Go to ' + label} aria-current={current === id ? 'page' : undefined} />
@@ -43,7 +43,7 @@ function RoomMap({ current, navigate }) {
                     </div>
                     <button className="pin-slot" tabIndex={-1} aria-label={label} onClick={() => navigate(id)}
                         style={{left: x + '%', top: y + '%'}}>
-                        <img src="/images/pin-slot.webp" alt="" className="slot-image" />
+                        <img src="/images/pin-slot.svg" alt="" className="slot-image" />
                     </button>
                 </div>
             ))}
@@ -52,7 +52,7 @@ function RoomMap({ current, navigate }) {
                 onFocus={() => setHover('outside')} onBlur={() => setHover(null)}
                 onClick={() => navigate('outside')} />
             <div className="pin-marker" style={{left: pin.x + '%', top: pin.y + '%'}}>
-                <img src="/images/pin.webp" alt="" className="pin-image" />
+                <img src="/images/pin.svg" alt="" className="pin-image" />
             </div>
         </div>
     );

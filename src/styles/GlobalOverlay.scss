@@ -404,7 +404,42 @@
         span { margin: 14px 0 4px; font-size: 18px; }
         small { color: #666; }
     }
-    a.go-cert:hover { transform: translateY(-4px) rotate(-.5deg); }
+    button.go-cert { font: inherit; text-align: left; cursor: zoom-in; }
+    .go-cert:is(a, button):hover { transform: translateY(-4px) rotate(-.5deg); }
+    .award-preview[open] {
+        position: fixed;
+        inset: 0;
+        box-sizing: border-box;
+        margin: 0;
+        padding: max(64px, env(safe-area-inset-top)) 3vw 24px;
+        width: 100%;
+        height: 100dvh;
+        max-width: none;
+        max-height: none;
+        border: 0;
+        background: #101010;
+        color: white;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+        img { width: 100%; min-height: 0; flex: 1; object-fit: contain; }
+        a { color: inherit; }
+        button {
+            position: absolute;
+            top: max(10px, env(safe-area-inset-top));
+            right: max(14px, env(safe-area-inset-right));
+            width: 44px;
+            height: 44px;
+            border: 1px solid #fff;
+            border-radius: 50%;
+            color: white;
+            background: #222;
+            font: 32px/1 sans-serif;
+            cursor: pointer;
+            &:hover, &:focus-visible { background: white; color: #111; }
+        }
+    }
     @media (max-width: 950px) { .go-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     @media (max-width: 600px) {
         .go-grid { grid-template-columns: 1fr; }

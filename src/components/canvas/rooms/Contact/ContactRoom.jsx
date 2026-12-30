@@ -1,3 +1,4 @@
+import { useArtTexture } from '../../useArtTexture';
 import { studioProfiles } from '../Studio/contentData';
 import { useRef, useState, useEffect } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
@@ -17,7 +18,6 @@ import { useAudio } from '../../../../context/AudioManager';
 // 🌊 CONTACT ROOM v2 - MESSAGE IN A BOTTLE
 // Social profiles and email
 // ============================================
-import { useTexture } from '@react-three/drei';
 import { usePaintMaterial } from '../Gallery/usePaintMaterial';
 
 const WAVE_LAYERS = 4;
@@ -115,13 +115,13 @@ const ContactRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
     }, [isExiting, isTeleporting, hidePopup]);
 
     // Load Sea Texture
-    const seaTexture = useTexture("/textures/contact/faletopdown.webp");
+    const seaTexture = useArtTexture("/textures/contact/faletopdown.svg");
     // Load Molo Texture
-    const moloTexture = useTexture("/textures/contact/molo.webp");
+    const moloTexture = useArtTexture("/textures/contact/molo.svg");
     // Load Latarnia Texture
-    const latarniaTexture = useTexture("/textures/contact/latarnia.webp");
+    const latarniaTexture = useArtTexture("/textures/contact/latarnia.svg");
     // Load Statek Texture
-    const statekTexture = useTexture("/textures/contact/statek.webp");
+    const statekTexture = useArtTexture("/textures/contact/statek.webp");
 
 
     // Configure texture repeating (1:1 scale)
@@ -379,7 +379,7 @@ const ContactRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
             <SocialBarrel
                 position={isMobile ? [-1.2, 0.5, -10] : [-3, 0.5, -10]}
                 rotation={[0, 0.2, 0]}
-                texturePath="/textures/contact/beczka.webp"
+                texturePath="/textures/contact/beczka.svg"
                 label="LINKEDIN"
                 onClick={() => openProfile('linkedin')}
                 paintOnBeforeCompile={onBeforeCompile}
@@ -389,7 +389,7 @@ const ContactRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
             <SocialBarrel
                 position={isMobile ? [-1.5, -0.3, -7] : [-5, -0.3, -8]}
                 rotation={[0, 0.3, 0]}
-                texturePath="/textures/contact/beczka.webp"
+                texturePath="/textures/contact/beczka.svg"
                 label="GITHUB"
                 onClick={() => openProfile('github')}
                 paintOnBeforeCompile={onBeforeCompile}
@@ -399,7 +399,7 @@ const ContactRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
             <SocialBarrel
                 position={isMobile ? [1.2, 0.5, -10] : [3, 0.5, -10]}
                 rotation={[0, -0.2, 0]}
-                texturePath="/textures/contact/beczka.webp"
+                texturePath="/textures/contact/beczka.svg"
                 label="X"
                 onClick={() => openProfile('x')}
                 paintOnBeforeCompile={onBeforeCompile}
@@ -409,7 +409,7 @@ const ContactRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
             <SocialBarrel
                 position={isMobile ? [1.5, -0.3, -7] : [5, -0.3, -8]}
                 rotation={[0, -0.3, 0]}
-                texturePath="/textures/contact/beczka.webp"
+                texturePath="/textures/contact/beczka.svg"
                 label="INSTAGRAM"
                 onClick={() => openProfile('instagram')}
                 paintOnBeforeCompile={onBeforeCompile}
@@ -419,7 +419,7 @@ const ContactRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
             <SocialBarrel
                 position={isMobile ? [0, -0.7, -6] : [0, -0.7, -7]}
                 rotation={[0, 0, 0]}
-                texturePath="/textures/contact/beczka.webp"
+                texturePath="/textures/contact/beczka.svg"
                 label="EMAIL"
                 onClick={handleMailSelect}
                 paintOnBeforeCompile={onBeforeCompile}
