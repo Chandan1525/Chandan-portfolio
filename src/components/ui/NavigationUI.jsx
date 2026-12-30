@@ -1,4 +1,4 @@
-import { profile } from '../../config/profile';
+﻿import { profile } from '../../config/profile';
 import { useEffect, useRef, useState } from 'react';
 import { useScene } from '../../context/SceneContext';
 import { useAudio } from '../../context/AudioManager';
@@ -24,13 +24,49 @@ function SettingsSlider({ label, ariaLabel = label, value, onChange }) {
     );
 }
 
-function RoomMap({ current, navigate }) {
+function RoomMap({ current, navigate, open }) {
+    const image = useRef(null);
+    useEffect(() => {
+        if (!open) setHover(null);
+    }, [open]);
     const [hover, setHover] = useState(null);
+    const [loaded, setLoaded] = useState(false);
+    useEffect(() => {
+        const img = image.current;
+        if (!img) return;
+        let cancelled = false;
+        const reveal = () => {
+            if (cancelled || !img.naturalWidth) return;
+            setLoaded(true);
+        };
+        const decode = () => {
+            if (img.decode) img.decode().then(reveal, reveal);
+            else reveal();
+        };
+        if (img.complete) decode();
+        else img.addEventListener('load', decode, { once: true });
+        return () => {
+            cancelled = true;
+            img.removeEventListener('load', decode);
+        };
+    }, []);
     const selected = hover || current;
     const pin = rooms.find(room => room.id === selected) || { x: 50.5, y: 97 };
     return (
-        <div className="map-container" onPointerLeave={() => setHover(null)}>
-            <img src="/images/map.svg" alt="" className="map-image" />
+        <div className="map-container" style={{aspectRatio:'1351 / 1290'}} onPointerLeave={() => setHover(null)}>
+            <img ref={image} src="/images/map.svg" alt="" className="map-image"
+                width={1351} height={1290} fetchPriority="high" loading="eager" decoding="async"
+                style={{opacity: loaded ? 1 : 0}} />
+            {!loaded && (
+                <svg viewBox="0 0 100 100" aria-hidden="true"
+                    style={{position:'absolute',inset:0,width:'100%',height:'100%',pointerEvents:'none'}}>
+                    <g stroke="#514b43" strokeWidth=".45" strokeLinejoin="round" fill="#f4eee3">
+                        <path d="M45 96V6H55V96" fill="none" strokeDasharray="1 1"/>
+                        <path d="M45 25H5V49H45Z M45 60H5V84H45Z M55 12H95V36H55Z M55 43H95V67H55Z"/>
+                        <path d="M46 95L50 91L54 95V99H46Z"/>
+                    </g>
+                </svg>
+            )}
             {rooms.map(({ id, label, x, y }) => (
                 <div key={id} onPointerEnter={() => setHover(id)} onPointerLeave={() => setHover(null)}
                     onFocus={() => setHover(id)} onBlur={() => setHover(null)}>
@@ -65,7 +101,7 @@ export default function NavigationUI() {
     const [hidden, setHidden] = useState(false);
     const trigger = useRef(null);
     const closeButton = useRef(null);
-    const map = panel === 'map';
+    const mapOpen = panel === 'map';
 
     useEffect(() => {
         function inspect(event) {
@@ -123,7 +159,7 @@ export default function NavigationUI() {
             )}
             <nav aria-label="Portfolio" inert={!!panel || hidden || isTeleporting}
                 className={'nav-controls' + (panel ? ' menu-open' : hidden || isTeleporting ? ' ui-hidden' : '')}>
-                <button className="nav-btn hamburger-btn" onClick={e => open(e, 'map')} aria-label="Map" aria-expanded={map}>
+                <button className="nav-btn hamburger-btn" onClick={e => open(e, 'map')} aria-label="Map" aria-expanded={mapOpen}>
                     <span className="hamburger-icon"><span /><span /><span /></span>
                 </button>
                 <button className="nav-btn" onClick={e => open(e, 'audio')} aria-label="Settings"
@@ -141,9 +177,15 @@ export default function NavigationUI() {
                     </svg>
                 </button>
             </nav>
-            {panel && <>
-                <div className="menu-overlay" onClick={close} />
-                <section className={map ? 'map-panel open' : 'audio-panel open'}
+            {panel && <div className="menu-overlay" onClick={close} />}
+            {/* Keep the same image nodes alive between visits, including while settings is open. */}
+            {['map', 'audio'].map(name => {
+                const map = name === 'map';
+                const active = panel === name;
+                if (!map && !active) return null;
+                return (
+                <section key={name} hidden={!active} style={active ? undefined : {display:'none'}}
+                    className={map ? (active ? 'map-panel open' : 'map-panel') : 'audio-panel open'}
                     role="dialog" aria-modal="true" aria-label={map ? 'Map' : 'Settings'}
                     onKeyDown={event => {
                         if (event.key !== 'Tab') return;
@@ -157,11 +199,11 @@ export default function NavigationUI() {
                     <div className={map ? 'map-content-clipped' : 'audio-card'}>
                         <div className={map ? 'map-header' : 'audio-header'}>
                             <h3>{map ? 'MAP' : 'SETTINGS'}</h3>
-                            <button ref={closeButton} className="close-btn" onClick={close} aria-label="Close">
+                            <button ref={active ? closeButton : null} className="close-btn" onClick={close} aria-label="Close">
                                 <svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12" /></svg>
                             </button>
                         </div>
-                        {map ? <RoomMap current={currentRoom} navigate={navigate} /> : (
+                        {map ? <RoomMap open={active} current={currentRoom} navigate={navigate} /> : (
                             <div className="audio-sliders-container">
                                 <SettingsSlider label="SFX" ariaLabel="SFX volume" value={globalVolume} onChange={setGlobalVolume} />
                                 <SettingsSlider label="Light Intensity" value={lightLevel} onChange={setLightIntensity} />
@@ -169,8 +211,8 @@ export default function NavigationUI() {
                         )}
                     </div>
                 </section>
-            </>}
+                );
+            })}
         </div>
     );
 }
-
